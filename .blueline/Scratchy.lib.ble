@@ -1,0 +1,638 @@
+{
+  "version": "1",
+  "themes": {
+    "mode": ["Dark","Light"]
+  },
+  "variables": {
+    "color.accent": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#F4B740"},{"theme":{"mode":"Light"},"value":"#9A5800"}]},
+    "color.accent.hover": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#F7C766"},{"theme":{"mode":"Light"},"value":"#804900"}]},
+    "color.accent.subtle": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#F4B7401F"},{"theme":{"mode":"Light"},"value":"#9A58001A"}]},
+    "color.border.default": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#2C2D35"},{"theme":{"mode":"Light"},"value":"#DCDCE1"}]},
+    "color.border.subtle": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#202127"},{"theme":{"mode":"Light"},"value":"#ECECEF"}]},
+    "color.caret": {"type":"color","value":"$color.accent"},
+    "color.focus": {"type":"color","value":"$color.accent"},
+    "color.on-accent": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#1B1405"},{"theme":{"mode":"Light"},"value":"#FFFFFF"}]},
+    "color.selection": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#F4B74038"},{"theme":{"mode":"Light"},"value":"#9A580026"}]},
+    "color.status.error": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#F27171"},{"theme":{"mode":"Light"},"value":"#C4302B"}]},
+    "color.status.success": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#5BD08A"},{"theme":{"mode":"Light"},"value":"#1E8A4C"}]},
+    "color.surface.chrome": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#111215"},{"theme":{"mode":"Light"},"value":"#F3F3F5"}]},
+    "color.surface.hover": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#1C1D22"},{"theme":{"mode":"Light"},"value":"#E8E8EC"}]},
+    "color.surface.raised": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#23242B"},{"theme":{"mode":"Light"},"value":"#FFFFFF"}]},
+    "color.surface.scrim": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#00000066"},{"theme":{"mode":"Light"},"value":"#0000001F"}]},
+    "color.surface.window": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#17181C"},{"theme":{"mode":"Light"},"value":"#FFFFFF"}]},
+    "color.syntax.comment": {"type":"color","value":"$color.text.tertiary"},
+    "color.syntax.function": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#82B8F5"},{"theme":{"mode":"Light"},"value":"#1F62B8"}]},
+    "color.syntax.keyword": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#C7A0F5"},{"theme":{"mode":"Light"},"value":"#7A3EC8"}]},
+    "color.syntax.number": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#F5A97F"},{"theme":{"mode":"Light"},"value":"#B0501A"}]},
+    "color.syntax.string": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#93D3A2"},{"theme":{"mode":"Light"},"value":"#2D7A3E"}]},
+    "color.text.primary": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#E9EAEE"},{"theme":{"mode":"Light"},"value":"#1B1C20"}]},
+    "color.text.secondary": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#A3A5B0"},{"theme":{"mode":"Light"},"value":"#5A5C66"}]},
+    "color.text.tertiary": {"type":"color","value":[{"theme":{"mode":"Dark"},"value":"#8B8D98"},{"theme":{"mode":"Light"},"value":"#6E707A"}]},
+    "color.window.close": {"type":"color","value":"#FF5F57"},
+    "color.window.close-hover": {"type":"color","value":"#C42B1C"},
+    "color.window.minimize": {"type":"color","value":"#FEBC2E"},
+    "color.window.zoom": {"type":"color","value":"#28C840"},
+    "font.mono": {"type":"string","value":"JetBrains Mono"},
+    "font.ui": {"type":"string","value":"Inter"},
+    "radius.full": {"type":"number","value":999},
+    "radius.lg": {"type":"number","value":8},
+    "radius.md": {"type":"number","value":6},
+    "radius.sm": {"type":"number","value":4},
+    "radius.window": {"type":"number","value":12},
+    "space.1": {"type":"number","value":4},
+    "space.1_5": {"type":"number","value":6},
+    "space.2": {"type":"number","value":8},
+    "space.3": {"type":"number","value":12},
+    "space.4": {"type":"number","value":16},
+    "space.5": {"type":"number","value":20},
+    "space.6": {"type":"number","value":24},
+    "space.8": {"type":"number","value":32},
+    "type.body.color": {"type":"color","value":"$color.text.primary"},
+    "type.body.family": {"type":"string","value":"$font.ui"},
+    "type.body.size": {"type":"number","value":13},
+    "type.body.style": {"type":"string","value":"normal"},
+    "type.body.tracking": {"type":"number","value":0},
+    "type.body.weight": {"type":"number","value":400},
+    "type.caption.color": {"type":"color","value":"$color.text.secondary"},
+    "type.caption.family": {"type":"string","value":"$font.ui"},
+    "type.caption.size": {"type":"number","value":11},
+    "type.caption.style": {"type":"string","value":"normal"},
+    "type.caption.tracking": {"type":"number","value":0},
+    "type.caption.weight": {"type":"number","value":400},
+    "type.editor.color": {"type":"color","value":"$color.text.primary"},
+    "type.editor.family": {"type":"string","value":"$font.mono"},
+    "type.editor.size": {"type":"number","value":13},
+    "type.editor.style": {"type":"string","value":"normal"},
+    "type.editor.tracking": {"type":"number","value":0},
+    "type.editor.weight": {"type":"number","value":400},
+    "type.gutter.color": {"type":"color","value":"$color.text.tertiary"},
+    "type.gutter.family": {"type":"string","value":"$font.mono"},
+    "type.gutter.size": {"type":"number","value":12},
+    "type.gutter.style": {"type":"string","value":"normal"},
+    "type.gutter.tracking": {"type":"number","value":0},
+    "type.gutter.weight": {"type":"number","value":400},
+    "type.heading.color": {"type":"color","value":"$color.text.primary"},
+    "type.heading.family": {"type":"string","value":"$font.ui"},
+    "type.heading.size": {"type":"number","value":17},
+    "type.heading.style": {"type":"string","value":"normal"},
+    "type.heading.tracking": {"type":"number","value":-0.2},
+    "type.heading.weight": {"type":"number","value":600},
+    "type.kbd.color": {"type":"color","value":"$color.text.secondary"},
+    "type.kbd.family": {"type":"string","value":"$font.ui"},
+    "type.kbd.size": {"type":"number","value":11},
+    "type.kbd.style": {"type":"string","value":"normal"},
+    "type.kbd.tracking": {"type":"number","value":0},
+    "type.kbd.weight": {"type":"number","value":500},
+    "type.label.color": {"type":"color","value":"$color.text.primary"},
+    "type.label.family": {"type":"string","value":"$font.ui"},
+    "type.label.size": {"type":"number","value":12},
+    "type.label.style": {"type":"string","value":"normal"},
+    "type.label.tracking": {"type":"number","value":0},
+    "type.label.weight": {"type":"number","value":500},
+    "type.title.color": {"type":"color","value":"$color.text.primary"},
+    "type.title.family": {"type":"string","value":"$font.ui"},
+    "type.title.size": {"type":"number","value":13},
+    "type.title.style": {"type":"string","value":"normal"},
+    "type.title.tracking": {"type":"number","value":0},
+    "type.title.weight": {"type":"number","value":600}
+  },
+  "children": [
+    {"id":"tab-active","type":"frame","alignItems":"center","cornerRadius":"$radius.md","fill":"$color.surface.raised","gap":"$space.2","height":28,"layout":"horizontal","name":"Tab / Active","padding":[0,"$space.2",0,"$space.3"],"reusable":true,"width":"fit_content","x":0,"y":0,"children":[
+      {"id":"tab-active-icon","type":"icon","fill":"$color.accent","height":14,"icon":"notebook-pen","library":"lucide","width":14},
+      {"id":"tab-active-label","type":"text","content":"Untitled","fill":"$type.label.color","fontFamily":"$type.label.family","fontSize":"$type.label.size","fontStyle":"$type.label.style","fontWeight":"$type.label.weight","letterSpacing":"$type.label.tracking"},
+      {"id":"tab-active-close","type":"icon","fill":"$color.text.tertiary","height":12,"icon":"x","library":"lucide","width":12}
+    ]},
+    {"id":"tab","type":"frame","alignItems":"center","cornerRadius":"$radius.md","gap":"$space.2","height":28,"layout":"horizontal","name":"Tab / Inactive","padding":[0,"$space.3",0,"$space.3"],"reusable":true,"width":"fit_content","x":0,"y":48,"children":[
+      {"id":"tab-icon","type":"icon","fill":"$color.text.tertiary","height":14,"icon":"file-text","library":"lucide","width":14},
+      {"id":"tab-label","type":"text","content":"Untitled","fill":"$color.text.secondary","fontFamily":"$type.label.family","fontSize":"$type.label.size","fontStyle":"$type.label.style","fontWeight":"$type.label.weight","letterSpacing":"$type.label.tracking"}
+    ]},
+    {"id":"icon-button","type":"frame","alignItems":"center","cornerRadius":"$radius.md","height":28,"justifyContent":"center","layout":"horizontal","name":"Icon button","reusable":true,"width":28,"x":0,"y":96,"children":[
+      {"id":"icon-button-icon","type":"icon","fill":"$color.text.secondary","height":16,"icon":"plus","library":"lucide","width":16}
+    ]},
+    {"id":"new-tab-button","type":"frame","alignItems":"center","cornerRadius":"$radius.md","fill":"$color.accent.subtle","height":28,"justifyContent":"center","layout":"horizontal","name":"New tab button","reusable":true,"width":28,"x":48,"y":96,"children":[
+      {"id":"new-tab-button-icon","type":"icon","fill":"$color.accent","height":16,"icon":"plus","library":"lucide","width":16}
+    ]},
+    {"id":"button-primary","type":"frame","alignItems":"center","cornerRadius":"$radius.lg","fill":"$color.accent","gap":"$space.1_5","height":28,"layout":"horizontal","name":"Button / Primary","padding":[0,"$space.3",0,"$space.3"],"reusable":true,"width":"fit_content","x":0,"y":144,"children":[
+      {"id":"button-primary-icon","type":"icon","fill":"$color.on-accent","height":14,"icon":"plus","library":"lucide","width":14},
+      {"id":"button-primary-label","type":"text","content":"New note","fill":"$color.on-accent","fontFamily":"$type.label.family","fontSize":"$type.label.size","fontStyle":"$type.label.style","fontWeight":"$type.label.weight","letterSpacing":"$type.label.tracking"}
+    ]},
+    {"id":"button-secondary","type":"frame","alignItems":"center","cornerRadius":"$radius.lg","fill":"$color.surface.raised","gap":"$space.1_5","height":28,"layout":"horizontal","name":"Button / Secondary","padding":[0,"$space.3",0,"$space.3"],"reusable":true,"stroke":"$color.border.default","strokeAlignment":"inner","strokeWidth":1,"width":"fit_content","x":140,"y":144,"children":[
+      {"id":"button-secondary-label","type":"text","content":"Paste clipboard","fill":"$type.label.color","fontFamily":"$type.label.family","fontSize":"$type.label.size","fontStyle":"$type.label.style","fontWeight":"$type.label.weight","letterSpacing":"$type.label.tracking"}
+    ]},
+    {"id":"kbd","type":"frame","alignItems":"center","cornerRadius":"$radius.sm","fill":"$color.surface.raised","height":18,"layout":"horizontal","name":"Kbd","padding":[0,"$space.1_5",0,"$space.1_5"],"reusable":true,"stroke":"$color.border.default","strokeAlignment":"inner","strokeWidth":1,"width":"fit_content","x":0,"y":192,"children":[
+      {"id":"kbd-label","type":"text","content":"⌥ Space","fill":"$type.kbd.color","fontFamily":"$type.kbd.family","fontSize":"$type.kbd.size","fontStyle":"$type.kbd.style","fontWeight":"$type.kbd.weight","letterSpacing":"$type.kbd.tracking"}
+    ]},
+    {"id":"traffic-lights","type":"frame","gap":"$space.2","height":12,"layout":"horizontal","name":"Window controls / macOS","reusable":true,"width":"fit_content","x":0,"y":232,"children":[
+      {"id":"traffic-close","type":"ellipse","fill":"$color.window.close","height":12,"width":12},
+      {"id":"traffic-minimize","type":"ellipse","fill":"$color.window.minimize","height":12,"width":12},
+      {"id":"traffic-zoom","type":"ellipse","fill":"$color.window.zoom","height":12,"width":12}
+    ]},
+    {"id":"caption-buttons","type":"frame","height":40,"layout":"horizontal","name":"Window controls / Windows","reusable":true,"width":"fit_content","x":0,"y":264,"children":[
+      {"id":"caption-minimize","type":"frame","alignItems":"center","height":40,"justifyContent":"center","layout":"horizontal","width":46,"children":[
+        {"id":"caption-minimize-icon","type":"icon","fill":"$color.text.secondary","height":14,"icon":"minus","library":"lucide","width":14}
+      ]},
+      {"id":"caption-maximize","type":"frame","alignItems":"center","height":40,"justifyContent":"center","layout":"horizontal","width":46,"children":[
+        {"id":"caption-maximize-icon","type":"icon","fill":"$color.text.secondary","height":14,"icon":"square","library":"lucide","width":14}
+      ]},
+      {"id":"caption-close","type":"frame","alignItems":"center","height":40,"justifyContent":"center","layout":"horizontal","width":46,"children":[
+        {"id":"caption-close-icon","type":"icon","fill":"$color.text.secondary","height":14,"icon":"x","library":"lucide","width":14}
+      ]}
+    ]}
+  ],
+  "blueline": {
+    "schemaVersion": 1,
+    "designSystem": {
+      "title": "Scratchy",
+      "overview": "Scratchy is a summon-anywhere scratchpad for macOS and Windows: a global shortcut drops a small floating window above everything, you type, you dismiss it. The UI should feel like a quiet, modern instrument — dark first, almost no chrome, the text is the hero. One warm amber accent (color.accent) marks only the caret, the active tab and the primary action; everything else is neutral. Chrome (tab bar, status bar) sits on color.surface.chrome, one step darker than the editor. Compact desktop density: 12–13px UI text, 28–36px bars. Editor text uses font.mono so snippets and lists align. Use lucide icons only.",
+      "tokens": {
+        "color.accent": {
+          "group": "Accent",
+          "description": "The one accent: caret, active tab marker, focus, primary action."
+        },
+        "color.accent.hover": {
+          "group": "Accent"
+        },
+        "color.accent.subtle": {
+          "group": "Accent",
+          "description": "Tinted backgrounds for the accent, e.g. a pinned or new tab."
+        },
+        "color.border.default": {
+          "group": "Borders",
+          "description": "Window outline, separators between chrome and editor."
+        },
+        "color.border.subtle": {
+          "group": "Borders",
+          "description": "Gutter edge, quiet dividers."
+        },
+        "color.caret": {
+          "group": "Accent"
+        },
+        "color.focus": {
+          "group": "Accent"
+        },
+        "color.on-accent": {
+          "group": "Accent",
+          "description": "Text and icons on color.accent."
+        },
+        "color.selection": {
+          "group": "Accent",
+          "description": "Selected text in the editor."
+        },
+        "color.status.error": {
+          "group": "Status"
+        },
+        "color.status.success": {
+          "group": "Status"
+        },
+        "color.surface.chrome": {
+          "group": "Surfaces",
+          "description": "Title/tab bar and status bar, one step away from the editor."
+        },
+        "color.surface.hover": {
+          "group": "Surfaces",
+          "description": "Hovered tab or icon button."
+        },
+        "color.surface.raised": {
+          "group": "Surfaces",
+          "description": "Active tab, menus, popovers, kbd chips."
+        },
+        "color.surface.scrim": {
+          "group": "Surfaces",
+          "description": "Dims what is behind a summoned panel."
+        },
+        "color.surface.window": {
+          "group": "Surfaces",
+          "description": "Editor area and window body."
+        },
+        "color.syntax.comment": {
+          "group": "Syntax"
+        },
+        "color.syntax.function": {
+          "group": "Syntax"
+        },
+        "color.syntax.keyword": {
+          "group": "Syntax"
+        },
+        "color.syntax.number": {
+          "group": "Syntax"
+        },
+        "color.syntax.string": {
+          "group": "Syntax"
+        },
+        "color.text.primary": {
+          "group": "Text"
+        },
+        "color.text.secondary": {
+          "group": "Text",
+          "description": "Inactive tab labels, status bar."
+        },
+        "color.text.tertiary": {
+          "group": "Text",
+          "description": "Line numbers, placeholders, hints."
+        },
+        "color.window.close": {
+          "group": "Window chrome",
+          "description": "macOS traffic light."
+        },
+        "color.window.close-hover": {
+          "group": "Window chrome",
+          "description": "Windows caption close button hover."
+        },
+        "color.window.minimize": {
+          "group": "Window chrome",
+          "description": "macOS traffic light."
+        },
+        "color.window.zoom": {
+          "group": "Window chrome",
+          "description": "macOS traffic light."
+        },
+        "font.mono": {
+          "group": "Typography",
+          "description": "Editor text, line numbers, shortcut keys."
+        },
+        "font.ui": {
+          "group": "Typography",
+          "description": "UI face. Ships as SF Pro on macOS / Segoe UI Variable on Windows if preferred."
+        },
+        "radius.full": {
+          "group": "Radius"
+        },
+        "radius.lg": {
+          "group": "Radius",
+          "description": "Buttons, menus."
+        },
+        "radius.md": {
+          "group": "Radius",
+          "description": "Tabs, icon buttons."
+        },
+        "radius.sm": {
+          "group": "Radius",
+          "description": "kbd chips, small controls."
+        },
+        "radius.window": {
+          "group": "Radius",
+          "description": "The floating scratchpad window."
+        },
+        "space.1": {
+          "group": "Spacing"
+        },
+        "space.1_5": {
+          "group": "Spacing"
+        },
+        "space.2": {
+          "group": "Spacing"
+        },
+        "space.3": {
+          "group": "Spacing"
+        },
+        "space.4": {
+          "group": "Spacing"
+        },
+        "space.5": {
+          "group": "Spacing"
+        },
+        "space.6": {
+          "group": "Spacing"
+        },
+        "space.8": {
+          "group": "Spacing"
+        },
+        "type.body.color": {
+          "group": "Typography",
+          "dtcgType": "color"
+        },
+        "type.body.family": {
+          "group": "Typography",
+          "dtcgType": "fontFamily"
+        },
+        "type.body.size": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.body.style": {
+          "group": "Typography"
+        },
+        "type.body.tracking": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.body.weight": {
+          "group": "Typography",
+          "dtcgType": "fontWeight"
+        },
+        "type.caption.color": {
+          "group": "Typography",
+          "dtcgType": "color"
+        },
+        "type.caption.family": {
+          "group": "Typography",
+          "dtcgType": "fontFamily"
+        },
+        "type.caption.size": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.caption.style": {
+          "group": "Typography"
+        },
+        "type.caption.tracking": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.caption.weight": {
+          "group": "Typography",
+          "dtcgType": "fontWeight"
+        },
+        "type.editor.color": {
+          "group": "Typography",
+          "dtcgType": "color"
+        },
+        "type.editor.family": {
+          "group": "Typography",
+          "dtcgType": "fontFamily"
+        },
+        "type.editor.size": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.editor.style": {
+          "group": "Typography"
+        },
+        "type.editor.tracking": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.editor.weight": {
+          "group": "Typography",
+          "dtcgType": "fontWeight"
+        },
+        "type.gutter.color": {
+          "group": "Typography",
+          "dtcgType": "color"
+        },
+        "type.gutter.family": {
+          "group": "Typography",
+          "dtcgType": "fontFamily"
+        },
+        "type.gutter.size": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.gutter.style": {
+          "group": "Typography"
+        },
+        "type.gutter.tracking": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.gutter.weight": {
+          "group": "Typography",
+          "dtcgType": "fontWeight"
+        },
+        "type.heading.color": {
+          "group": "Typography",
+          "dtcgType": "color"
+        },
+        "type.heading.family": {
+          "group": "Typography",
+          "dtcgType": "fontFamily"
+        },
+        "type.heading.size": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.heading.style": {
+          "group": "Typography"
+        },
+        "type.heading.tracking": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.heading.weight": {
+          "group": "Typography",
+          "dtcgType": "fontWeight"
+        },
+        "type.kbd.color": {
+          "group": "Typography",
+          "dtcgType": "color"
+        },
+        "type.kbd.family": {
+          "group": "Typography",
+          "dtcgType": "fontFamily"
+        },
+        "type.kbd.size": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.kbd.style": {
+          "group": "Typography"
+        },
+        "type.kbd.tracking": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.kbd.weight": {
+          "group": "Typography",
+          "dtcgType": "fontWeight"
+        },
+        "type.label.color": {
+          "group": "Typography",
+          "dtcgType": "color"
+        },
+        "type.label.family": {
+          "group": "Typography",
+          "dtcgType": "fontFamily"
+        },
+        "type.label.size": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.label.style": {
+          "group": "Typography"
+        },
+        "type.label.tracking": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.label.weight": {
+          "group": "Typography",
+          "dtcgType": "fontWeight"
+        },
+        "type.title.color": {
+          "group": "Typography",
+          "dtcgType": "color"
+        },
+        "type.title.family": {
+          "group": "Typography",
+          "dtcgType": "fontFamily"
+        },
+        "type.title.size": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.title.style": {
+          "group": "Typography"
+        },
+        "type.title.tracking": {
+          "group": "Typography",
+          "dtcgType": "dimension",
+          "unit": "px"
+        },
+        "type.title.weight": {
+          "group": "Typography",
+          "dtcgType": "fontWeight"
+        }
+      },
+      "textStyles": {
+        "body": {
+          "group": "UI",
+          "properties": {
+            "fill": "$type.body.color",
+            "fontFamily": "$type.body.family",
+            "fontSize": "$type.body.size",
+            "fontStyle": "$type.body.style",
+            "fontWeight": "$type.body.weight",
+            "letterSpacing": "$type.body.tracking"
+          }
+        },
+        "caption": {
+          "group": "UI",
+          "description": "Status bar, hints.",
+          "properties": {
+            "fill": "$type.caption.color",
+            "fontFamily": "$type.caption.family",
+            "fontSize": "$type.caption.size",
+            "fontStyle": "$type.caption.style",
+            "fontWeight": "$type.caption.weight",
+            "letterSpacing": "$type.caption.tracking"
+          }
+        },
+        "editor": {
+          "group": "Editor",
+          "description": "Scratchpad text.",
+          "properties": {
+            "fill": "$type.editor.color",
+            "fontFamily": "$type.editor.family",
+            "fontSize": "$type.editor.size",
+            "fontStyle": "$type.editor.style",
+            "fontWeight": "$type.editor.weight",
+            "letterSpacing": "$type.editor.tracking"
+          }
+        },
+        "gutter": {
+          "group": "Editor",
+          "description": "Line numbers.",
+          "properties": {
+            "fill": "$type.gutter.color",
+            "fontFamily": "$type.gutter.family",
+            "fontSize": "$type.gutter.size",
+            "fontStyle": "$type.gutter.style",
+            "fontWeight": "$type.gutter.weight",
+            "letterSpacing": "$type.gutter.tracking"
+          }
+        },
+        "heading": {
+          "group": "UI",
+          "description": "Empty-state and settings headings.",
+          "properties": {
+            "fill": "$type.heading.color",
+            "fontFamily": "$type.heading.family",
+            "fontSize": "$type.heading.size",
+            "fontStyle": "$type.heading.style",
+            "fontWeight": "$type.heading.weight",
+            "letterSpacing": "$type.heading.tracking"
+          }
+        },
+        "kbd": {
+          "group": "UI",
+          "description": "Keys inside kbd chips.",
+          "properties": {
+            "fill": "$type.kbd.color",
+            "fontFamily": "$type.kbd.family",
+            "fontSize": "$type.kbd.size",
+            "fontStyle": "$type.kbd.style",
+            "fontWeight": "$type.kbd.weight",
+            "letterSpacing": "$type.kbd.tracking"
+          }
+        },
+        "label": {
+          "group": "UI",
+          "description": "Tab labels, button labels.",
+          "properties": {
+            "fill": "$type.label.color",
+            "fontFamily": "$type.label.family",
+            "fontSize": "$type.label.size",
+            "fontStyle": "$type.label.style",
+            "fontWeight": "$type.label.weight",
+            "letterSpacing": "$type.label.tracking"
+          }
+        },
+        "title": {
+          "group": "UI",
+          "description": "Window title, section titles.",
+          "properties": {
+            "fill": "$type.title.color",
+            "fontFamily": "$type.title.family",
+            "fontSize": "$type.title.size",
+            "fontStyle": "$type.title.style",
+            "fontWeight": "$type.title.weight",
+            "letterSpacing": "$type.title.tracking"
+          }
+        }
+      },
+      "components": {
+        "button-primary": {
+          "group": "Controls",
+          "description": "The one primary action on a surface, e.g. in empty states."
+        },
+        "button-secondary": {
+          "group": "Controls",
+          "description": "Secondary actions next to a primary button."
+        },
+        "caption-buttons": {
+          "group": "Window chrome",
+          "description": "Windows minimise/maximise/close, flush top-right of the window."
+        },
+        "icon-button": {
+          "group": "Controls",
+          "description": "Quiet toolbar action. Override icon-button-icon's icon (lucide)."
+        },
+        "kbd": {
+          "group": "Controls",
+          "description": "Keyboard shortcut chip. Use ⌥/⌘ on macOS, Ctrl/Alt on Windows."
+        },
+        "new-tab-button": {
+          "group": "Tabs",
+          "description": "Creates a new note (⌘T / Ctrl+T). Sits at the end of the tab strip."
+        },
+        "tab": {
+          "group": "Tabs",
+          "description": "Unselected note in the tab strip. Close button appears on hover in the app."
+        },
+        "tab-active": {
+          "group": "Tabs",
+          "description": "The selected note in the tab strip. Override tab-active-label with the note title. Only one per window."
+        },
+        "traffic-lights": {
+          "group": "Window chrome",
+          "description": "macOS close/minimise/zoom, top-left of the window."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+# Orqen configuration
+# scope: global
+# agent: claude-code
+# marketplace: skillsmp
+# skills:
+#   - source: https://github.com/example/ai-assets
+#     branch: main
+#     ref: v1.2.3
+#     skills: "*"
+# mcps:
+#   - source: https://github.com/example/mcp-packs
+#     mcps: "*"
+scope: project
+agent: claude-code
+extends: [mygo,core,go,cli]
