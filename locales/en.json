@@ -73,5 +73,29 @@
   "themeLabel": "Theme",
   "themeScratchyDark": "Scratchy Dark",
   "errorReports": "Send error reports",
-  "errorReportsLabel": "Toggle sending error reports"
+  "errorReportsLabel": "Toggle sending error reports",
+  "plainText": "Plain text",
+  "cursorPosition": "Ln {line}, Col {column}",
+  "@cursorPosition": {
+    "placeholders": {
+      "line": {
+        "type": "int",
+        "example": "9"
+      },
+      "column": {
+        "type": "int",
+        "example": "40"
+      }
+    }
+  },
+  "wordCount": "{count, plural, one{{count} word} other{{count} words}}",
+  "@wordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "41"
+      }
+    }
+  },
+  "hide": "Hide"
 }

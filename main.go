@@ -265,7 +265,7 @@ func run(dataDir string) (err error) {
 		shell := plain.NewShell(plain.ShellOptions{
 			Title: appName, Width: panelWidth, Height: panelHeight, MinWidth: panelWidth, MinHeight: panelHeight,
 			Panel: true, Hidden: true, Theme: scratchyTheme, Content: s.view,
-			HeaderLeading: s.tabBar, HeaderActions: s.tabActions,
+			HeaderLeading: s.tabBar, HeaderActions: s.tabActions, ContentBehindHeader: true,
 		})
 		win := shell.Window()
 		s.win = win

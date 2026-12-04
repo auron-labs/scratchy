@@ -7,6 +7,7 @@ import (
 	"github.com/auron-labs/mygo-framework/v2/state"
 
 	mygomcp "github.com/auron-labs/mygo-framework/v2/mygomcp"
+	"github.com/auron-labs/mygo-framework/v2/onevra/shells/plain"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -28,14 +29,14 @@ func nativeFixture() mygomcp.Fixture {
 	}
 }
 
-// harnessView builds the panel without a shell, which draws the tab bar in its
-// header: the bar sits in a header row above the content.
+// harnessView builds the panel without a shell, which draws the tab bar in a
+// header over the content.
 func (s *screen) harnessView(c *ui.Context) {
 	ui.Column(c).Fill().Children(func() {
-		ui.Row(c).FillWidth().Height(48).AlignItems(ui.Center).Children(func() {
+		s.view(c)
+		ui.Row(c).Absolute().Top(0).Left(0).Right(0).Height(plain.HeaderHeight(c)).AlignItems(ui.Center).Children(func() {
 			ui.Row(c).Grow(1).Children(func() { s.tabBar(c) })
 			s.tabActions(c)
 		})
-		s.view(c)
 	})
 }

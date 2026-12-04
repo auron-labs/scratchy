@@ -1,10 +1,14 @@
 package main
 
 import (
+	"runtime"
 	"scratchy/locales"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/auron-labs/mygo-framework/v2/onevra/components"
 	"github.com/auron-labs/mygo-framework/v2/onevra/icons/lucide"
+	"github.com/auron-labs/mygo-framework/v2/onevra/shells/plain"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
@@ -15,6 +19,9 @@ import (
 type tabEditor struct {
 	state   *editor.State
 	version uint64
+	// words is the word count at version, kept so the status bar need not
+	// scan the text every frame.
+	words int
 }
 
 // shortcut is a key the panel handles while it has the keyboard.
@@ -86,6 +93,7 @@ func (s *screen) editorFor(t tab) *tabEditor {
 			Bindings:    s.editorBindings(),
 		},
 		version: buffer.Version(),
+		words:   len(strings.Fields(t.Content)),
 	}
 	s.editors[t.ID] = te
 	return te
@@ -98,12 +106,13 @@ func (s *screen) syncContent(id int, te *tabEditor) {
 	if v := buffer.Version(); v != te.version {
 		te.version = v
 		text := buffer.String()
+		te.words = len(strings.Fields(text))
 		s.change(func(p *preferences) { p.setContent(id, text) })
 	}
 }
 
-// view is the panel's content: the active tab's editor below the tab bar,
-// which the shell draws in its header.
+// view is the panel's content, which extends behind the shell's header: a
+// chrome bar there carries the tab bar the shell draws over it.
 func (s *screen) view(c *ui.Context) {
 	for _, sc := range s.shortcuts() {
 		c.OnWindowShortcut(sc.mods, sc.key, sc.run)
@@ -111,9 +120,12 @@ func (s *screen) view(c *ui.Context) {
 	p := s.prefs.Get()
 	active := p.Tabs[p.activeIndex()]
 	te := s.editorFor(active)
-	ui.Column(c).Fill().Children(func() {
+	header := plain.HeaderHeight(c)
+	ui.Box(c).Absolute().Top(0).Left(0).Right(0).Height(header).Background(colorChrome)
+	ui.Column(c).Fill().Padding(header, 0, 0, 0).Children(func() {
+		ui.Box(c).FillWidth().Height(1).Background(colorSubtle)
 		editor.View(c.Key(active.ID), te.state).Grow(1).AutoFocus()
-		s.statusBar(c, p)
+		s.statusBar(c, p, te)
 	})
 	s.syncContent(active.ID, te)
 	s.settingsView(c, p)
@@ -130,8 +142,11 @@ func (s *screen) tabBar(c *ui.Context) {
 	selected := p.activeIndex()
 	tabs := components.TabsWith(c, &selected, components.TabsOptions{
 		Variant: components.TabsHighlight,
-		Leading: func(c *ui.Context, _ int, size float32) {
-			components.Icon(c, lucide.FileText()).Size(size, size)
+		Leading: func(c *ui.Context, i int, size float32) {
+			icon := components.Icon(c, lucide.FileText()).Size(size, size)
+			if i == selected {
+				icon.TextColor(colorAccent)
+			}
 		},
 		Trailing: func(c *ui.Context, i int, _ float32) {
 			if i != p.activeIndex() {
@@ -152,7 +167,7 @@ func (s *screen) tabBar(c *ui.Context) {
 // tabActions is the shell's trailing header content: new tab and the menu.
 func (s *screen) tabActions(c *ui.Context) {
 	components.IconButton(c, lucide.Plus(), locales.NewTab(), components.IconButtonPlain).
-		OnClick(s.addTab)
+		Size(28, 28).Background(colorAccent).TextColor(colorOnAccent).OnClick(s.addTab)
 	more := components.IconButton(c, lucide.Ellipsis(), locales.MoreActions(), components.IconButtonPlain)
 	components.MenuButton(c, more, func(m *components.Menu) {
 		if m.Item(locales.Settings()).Chosen() {
@@ -164,18 +179,52 @@ func (s *screen) tabActions(c *ui.Context) {
 	})
 }
 
-// statusBar reports whether the notes are saved, or why they are not.
-func (s *screen) statusBar(c *ui.Context, p preferences) {
-	ui.Row(c).FillWidth().Padding(6, 12).Gap(12).AlignItems(ui.Center).Children(func() {
-		switch {
-		case s.saveErr != nil:
-			components.Text(c, locales.SaveFailed(failureReason(s.saveErr))).SingleLine().TextColor(c.Theme().Danger)
-		case s.saver.Err().Get() != nil:
-			components.Text(c, locales.AutosaveFailed()).SingleLine().TextColor(c.Theme().Danger)
-		case p.Rev != s.savedRev.Load():
-			components.Text(c, locales.StatusSaving()).SingleLine()
-		default:
-			components.Text(c, locales.StatusSaved()).SingleLine()
+// statusBar reports whether the notes are saved, or why they are not, then
+// where the caret is, with the hotkey that hides the panel at the right.
+func (s *screen) statusBar(c *ui.Context, p preferences, te *tabEditor) {
+	ui.Box(c).FillWidth().Height(1).Background(colorSubtle)
+	ui.Row(c).FillWidth().Background(colorChrome).Padding(6, 12).Gap(16).AlignItems(ui.Center).
+		TextColor(colorSecondary).FontSize(captionFontSize).Children(func() {
+		s.saveStatus(c, p)
+		language := locales.PlainText()
+		if l := te.state.Buffer.Language(); l != nil {
+			language = l.Name
 		}
+		caption(c, language)
+		pos := te.state.CursorPos()
+		column := utf8.RuneCountInString(te.state.Buffer.Line(pos.Line)[:pos.Col]) + 1
+		caption(c, locales.CursorPosition(pos.Line+1, column))
+		caption(c, locales.WordCount(te.words))
+		ui.Spacer(c)
+		caption(c, locales.Hide())
+		keycap(c, keycapLabel(p.Hotkey, runtime.GOOS))
+	})
+}
+
+func caption(c *ui.Context, text string) ui.Element {
+	return components.Text(c, text).SingleLine().FontSize(captionFontSize)
+}
+
+// saveStatus shows ✓ Saved, Saving…, or what went wrong.
+func (s *screen) saveStatus(c *ui.Context, p preferences) {
+	switch {
+	case s.saveErr != nil:
+		caption(c, locales.SaveFailed(failureReason(s.saveErr))).TextColor(colorError)
+	case s.saver.Err().Get() != nil:
+		caption(c, locales.AutosaveFailed()).TextColor(colorError)
+	case p.Rev != s.savedRev.Load():
+		caption(c, locales.StatusSaving())
+	default:
+		ui.Row(c).AlignItems(ui.Center).Gap(4).Children(func() {
+			components.Icon(c, lucide.Check()).Size(12, 12).TextColor(colorSuccess)
+			caption(c, locales.StatusSaved())
+		})
+	}
+}
+
+// keycap draws a key combination as a small raised key.
+func keycap(c *ui.Context, label string) {
+	ui.Row(c).Padding(2, 6).Radius(4).Background(colorRaised).Border(1, colorBorder).Children(func() {
+		caption(c, label).TextColor(colorText)
 	})
 }

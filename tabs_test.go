@@ -147,3 +147,19 @@ func TestPanelShortcutsAndTabBar(t *testing.T) {
 		t.Fatalf("after close shortcut: %v active %d", tabIDs(got), got.ActiveTab)
 	}
 }
+
+func TestStatusBarCountsWordsAndCaretColumnInCharacters(t *testing.T) {
+	s := newScreen(t, preferences{})
+	tt := newTester(s)
+	tt.Frame()
+	tt.Type("héllo wörld\nab")
+	tt.Frame()
+	if !tt.HasText("Ln 2, Col 3") || !tt.HasText("3 words") || !tt.HasText("Plain text") {
+		t.Fatalf("status = %q", tt.Texts())
+	}
+	tt.Key(ui.Cmd, ui.KeyT)
+	tt.Frame()
+	if !tt.HasText("Ln 1, Col 1") || !tt.HasText("0 words") {
+		t.Fatalf("new tab status = %q", tt.Texts())
+	}
+}

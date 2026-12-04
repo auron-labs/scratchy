@@ -11,9 +11,11 @@ import (
 // default one.
 var (
 	colorWindow    = ui.Hex("#17181C")
+	colorChrome    = ui.Hex("#111215")
 	colorHover     = ui.Hex("#1C1D22")
 	colorRaised    = ui.Hex("#23242B")
 	colorBorder    = ui.Hex("#2C2D35")
+	colorSubtle    = ui.Hex("#202127")
 	colorAccent    = ui.Hex("#F4B740")
 	colorOnAccent  = ui.Hex("#1B1405")
 	colorSelection = ui.Hex("#F4B74038")
@@ -30,6 +32,8 @@ const (
 	uiFont, monoFont = "Inter", "JetBrains Mono"
 	uiFontSize       = 13
 	editorFontSize   = 13
+	// captionFontSize is the status bar's text.
+	captionFontSize = 11
 )
 
 // scratchyTheme is Onevra's theme with Scratchy's colors, type and radius,

@@ -371,3 +371,45 @@ func ErrorReportsLabel() string { return In(i18n.Locale()).ErrorReportsLabel() }
 func (msgs Messages) ErrorReportsLabel() string {
 	return Catalog.Format(msgs.locale, "errorReportsLabel", nil)
 }
+
+// PlainText says "Plain text"
+// in the language the app shows.
+func PlainText() string { return In(i18n.Locale()).PlainText() }
+
+// PlainText says "Plain text"
+// in the language of msgs.
+func (msgs Messages) PlainText() string {
+	return Catalog.Format(msgs.locale, "plainText", nil)
+}
+
+// CursorPosition says "Ln {line}, Col {column}"
+// in the language the app shows.
+func CursorPosition(line int, column int) string {
+	return In(i18n.Locale()).CursorPosition(line, column)
+}
+
+// CursorPosition says "Ln {line}, Col {column}"
+// in the language of msgs.
+func (msgs Messages) CursorPosition(line int, column int) string {
+	return Catalog.Format(msgs.locale, "cursorPosition", map[string]any{"line": line, "column": column})
+}
+
+// WordCount says "{count, plural, one{{count} word} other{{count} words}}"
+// in the language the app shows.
+func WordCount(count int) string { return In(i18n.Locale()).WordCount(count) }
+
+// WordCount says "{count, plural, one{{count} word} other{{count} words}}"
+// in the language of msgs.
+func (msgs Messages) WordCount(count int) string {
+	return Catalog.Format(msgs.locale, "wordCount", map[string]any{"count": count})
+}
+
+// Hide says "Hide"
+// in the language the app shows.
+func Hide() string { return In(i18n.Locale()).Hide() }
+
+// Hide says "Hide"
+// in the language of msgs.
+func (msgs Messages) Hide() string {
+	return Catalog.Format(msgs.locale, "hide", nil)
+}
