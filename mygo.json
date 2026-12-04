@@ -1,9 +1,13 @@
 {
   "name": "Scratchy",
-  "identifier": "com.example.scratchy",
+  "identifier": "com.auronlabs.scratchy",
   "version": "0.1.0",
   "out": "build",
   "ios": { "minimumSystemVersion": "17.0" },
   "android": { "minSdk": 26 },
-  "i18n": { "dir": "locales", "source": "en" }
+  "i18n": { "dir": "locales", "source": "en" },
+  "updates": {
+    "publicKey": "OknyPx6IRYB6VI9yxvICV7ivnMkpXC1DQaz9tSw2iFg=",
+    "github": "auron-labs/scratchy"
+  }
 }
