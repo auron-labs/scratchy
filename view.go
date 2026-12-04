@@ -200,6 +200,7 @@ func (s *screen) statusBar(c *ui.Context, p preferences, te *tabEditor) {
 	ui.Row(c).FillWidth().Background(colorChrome).Padding(6, 12).Gap(16).AlignItems(ui.Center).
 		TextColor(colorSecondary).FontSize(captionFontSize).Children(func() {
 		s.saveStatus(c, p)
+		s.hotkeyStatus(c)
 		language := locales.PlainText()
 		if l := te.state.Buffer.Language(); l != nil {
 			language = l.Name
@@ -217,6 +218,18 @@ func (s *screen) statusBar(c *ui.Context, p preferences, te *tabEditor) {
 
 func caption(c *ui.Context, text string) ui.Element {
 	return components.Text(c, text).SingleLine().FontSize(captionFontSize)
+}
+
+// hotkeyStatus says when the hotkey is unavailable, and offers the settings
+// where it can be changed.
+func (s *screen) hotkeyStatus(c *ui.Context) {
+	if s.settings.hotkeyUnavailable == "" {
+		return
+	}
+	caption(c, s.settings.hotkeyUnavailable).TextColor(colorError)
+	if components.Button(c, locales.Change(), components.ButtonLink).Clicked() {
+		s.settings.open = true
+	}
 }
 
 // saveStatus shows ✓ Saved, Saving…, or what went wrong.

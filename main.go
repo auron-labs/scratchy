@@ -292,7 +292,7 @@ func run(dataDir string) (err error) {
 		mygo.App.SetMenu(s.menu())
 		s.registerHotkey(prefs.Hotkey)
 		win.OnReadyToShow(func() {
-			if shouldShowAtLaunch(mygo.App.WasOpenedAtLogin) {
+			if shouldShowAtLaunch(mygo.App.WasOpenedAtLogin, s.settings.hotkeyUnavailable != "") {
 				s.show()
 			}
 		})

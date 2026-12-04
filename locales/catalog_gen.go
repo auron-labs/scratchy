@@ -352,6 +352,26 @@ func (msgs Messages) HotkeyFailed(reason string) string {
 	return Catalog.Format(msgs.locale, "hotkeyFailed", map[string]any{"reason": reason})
 }
 
+// HotkeyUnavailable says "Hotkey {hotkey} is unavailable"
+// in the language the app shows.
+func HotkeyUnavailable(hotkey string) string { return In(i18n.Locale()).HotkeyUnavailable(hotkey) }
+
+// HotkeyUnavailable says "Hotkey {hotkey} is unavailable"
+// in the language of msgs.
+func (msgs Messages) HotkeyUnavailable(hotkey string) string {
+	return Catalog.Format(msgs.locale, "hotkeyUnavailable", map[string]any{"hotkey": hotkey})
+}
+
+// Change says "Change"
+// in the language the app shows.
+func Change() string { return In(i18n.Locale()).Change() }
+
+// Change says "Change"
+// in the language of msgs.
+func (msgs Messages) Change() string {
+	return Catalog.Format(msgs.locale, "change", nil)
+}
+
 // ThemeLabel says "Theme"
 // in the language the app shows.
 func ThemeLabel() string { return In(i18n.Locale()).ThemeLabel() }

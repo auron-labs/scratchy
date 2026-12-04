@@ -58,9 +58,10 @@ func (s *screen) hideOnBlur() {
 
 // shouldShowAtLaunch reports whether the first frame should present the
 // panel. A login launch still creates it, but it stays hidden until the
-// hotkey, the tray or a second instance opens it.
-func shouldShowAtLaunch(wasOpenedAtLogin func() bool) bool {
-	return !wasOpenedAtLogin()
+// hotkey, the tray or a second instance opens it, unless the hotkey could not
+// be registered: then the panel is the only place to say so.
+func shouldShowAtLaunch(wasOpenedAtLogin func() bool, hotkeyUnavailable bool) bool {
+	return hotkeyUnavailable || !wasOpenedAtLogin()
 }
 
 // newLifecycleHelper connects the application's owned state and shutdown work

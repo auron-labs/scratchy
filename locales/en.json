@@ -72,6 +72,16 @@
       }
     }
   },
+  "hotkeyUnavailable": "Hotkey {hotkey} is unavailable",
+  "@hotkeyUnavailable": {
+    "placeholders": {
+      "hotkey": {
+        "type": "String",
+        "example": "⌘ L"
+      }
+    }
+  },
+  "change": "Change",
   "themeLabel": "Theme",
   "themeScratchyDark": "Scratchy Dark",
   "errorReports": "Send error reports",

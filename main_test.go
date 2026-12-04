@@ -64,11 +64,14 @@ func walSize(t *testing.T, path string) int64 {
 }
 
 func TestLoginLaunchShowDecision(t *testing.T) {
-	if shouldShowAtLaunch(func() bool { return true }) {
+	if shouldShowAtLaunch(func() bool { return true }, false) {
 		t.Fatal("a login launch must stay hidden")
 	}
-	if !shouldShowAtLaunch(func() bool { return false }) {
+	if !shouldShowAtLaunch(func() bool { return false }, false) {
 		t.Fatal("an ordinary launch must show the panel")
+	}
+	if !shouldShowAtLaunch(func() bool { return true }, true) {
+		t.Fatal("a login launch must show the panel when the hotkey is unavailable")
 	}
 }
 

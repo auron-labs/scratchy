@@ -25,6 +25,9 @@ type settingsState struct {
 	// panel instead of being recorded.
 	recording bool
 	hotkeyErr string
+	// hotkeyUnavailable says the saved hotkey could not be registered, and is
+	// empty while it works.
+	hotkeyUnavailable string
 }
 
 // startRecording lets the recorder capture the next combination.
@@ -46,12 +49,16 @@ func (s *screen) cancelRecording() {
 	s.registerHotkey(s.prefs.Get().Hotkey)
 }
 
-// registerHotkey makes accelerator summon the panel, logging a failure: the
-// hotkey may be taken by another app, and the panel stays reachable from the tray.
+// registerHotkey makes accelerator summon the panel. The hotkey may be taken
+// by another app: the failure is logged and shown, and the panel stays
+// reachable from the tray. Run it on the UI thread.
 func (s *screen) registerHotkey(accelerator string) {
 	if err := s.hotkeys.Register(accelerator, s.toggle); err != nil {
 		log.Printf("register hotkey %s: %v", accelerator, err)
+		s.settings.hotkeyUnavailable = locales.HotkeyUnavailable(keycapLabel(accelerator, runtime.GOOS))
+		return
 	}
+	s.settings.hotkeyUnavailable = ""
 }
 
 // recordKey takes the key presses of the focused recorder. A valid combination
@@ -82,6 +89,7 @@ func (s *screen) applyHotkey(accelerator string) {
 		return
 	}
 	s.settings.hotkeyErr = ""
+	s.settings.hotkeyUnavailable = ""
 	s.change(func(p *preferences) { p.Hotkey = accelerator })
 }
 
@@ -127,8 +135,10 @@ func (s *screen) hotkeyRow(c *ui.Context, p preferences) {
 			s.cancelRecording()
 		}
 	})
-	if s.settings.hotkeyErr != "" {
-		components.Text(c, s.settings.hotkeyErr).Wrap().TextColor(c.Theme().Danger)
+	for _, reason := range []string{s.settings.hotkeyErr, s.settings.hotkeyUnavailable} {
+		if reason != "" {
+			components.Text(c, reason).Wrap().TextColor(c.Theme().Danger)
+		}
 	}
 }
 

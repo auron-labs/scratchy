@@ -2,6 +2,8 @@ package main
 
 import (
 	"errors"
+	"runtime"
+	"scratchy/locales"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -227,5 +229,33 @@ func TestPinnedPanelStaysOpenOnBlur(t *testing.T) {
 	s.hideOnBlur()
 	if s.settings.recording {
 		t.Fatal("an unpinned panel stayed open on blur")
+	}
+}
+
+func TestUnavailableHotkeyIsShownUntilRegistered(t *testing.T) {
+	s := newScreen(t, preferences{})
+	hotkeys := &fakeHotkeys{registered: map[string]bool{}, refuse: defaultHotkey}
+	s.hotkeys = hotkeys
+	s.registerHotkey(defaultHotkey)
+	tt := newTester(s)
+	tt.Frame()
+	want := locales.HotkeyUnavailable(keycapLabel(defaultHotkey, runtime.GOOS))
+	if !tt.HasText(want) {
+		t.Fatalf("status bar = %q, want %q", tt.Texts(), want)
+	}
+	if err := tt.Click("Change"); err != nil {
+		t.Fatal(err)
+	}
+	if !s.settings.open {
+		t.Fatal("Change did not open the settings")
+	}
+	if !tt.HasText(want) {
+		t.Fatalf("settings = %q, want %q under the hotkey row", tt.Texts(), want)
+	}
+	hotkeys.refuse = ""
+	s.registerHotkey(defaultHotkey)
+	tt.Frame()
+	if tt.HasText(want) {
+		t.Fatalf("the message stayed after registering: %q", tt.Texts())
 	}
 }
