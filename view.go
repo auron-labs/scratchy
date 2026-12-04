@@ -28,6 +28,7 @@ func (s *screen) shortcuts() []shortcut {
 	return []shortcut{
 		{ui.Cmd, ui.KeyT, s.addTab},
 		{ui.Cmd, ui.KeyW, s.closeActiveTab},
+		{ui.Cmd, ui.KeyS, s.saveActiveTab},
 		{ui.Ctrl, ui.KeyTab, s.nextTab},
 		{0, ui.KeyEscape, s.hide},
 	}
@@ -71,6 +72,7 @@ func (s *screen) editorFor(t tab) *tabEditor {
 		s.editors = map[int]*tabEditor{}
 	}
 	buffer := editor.NewBuffer(t.Content)
+	buffer.SetLanguage(editor.LanguageFor(t.Path))
 	te := &tabEditor{
 		state: &editor.State{
 			Buffer:      buffer,
@@ -107,6 +109,7 @@ func (s *screen) view(c *ui.Context) {
 	ui.Column(c).Fill().Children(func() {
 		s.updateView(c)
 		editor.View(c.Key(active.ID), te.state).Grow(1).AutoFocus()
+		s.statusBar(c, p)
 	})
 	s.syncContent(active.ID, te)
 }
@@ -149,6 +152,22 @@ func (s *screen) tabActions(c *ui.Context) {
 	components.MenuButton(c, more, func(m *components.Menu) {
 		if m.Item(locales.Quit()).Chosen() {
 			mygo.App.Quit()
+		}
+	})
+}
+
+// statusBar reports whether the notes are saved, or why they are not.
+func (s *screen) statusBar(c *ui.Context, p preferences) {
+	ui.Row(c).FillWidth().Padding(6, 12).Gap(12).AlignItems(ui.Center).Children(func() {
+		switch {
+		case s.saveErr != nil:
+			components.Text(c, locales.SaveFailed(failureReason(s.saveErr))).SingleLine().TextColor(c.Theme().Danger)
+		case s.saver.Err().Get() != nil:
+			components.Text(c, locales.AutosaveFailed()).SingleLine().TextColor(c.Theme().Danger)
+		case p.Rev != s.savedRev.Load():
+			components.Text(c, locales.StatusSaving()).SingleLine()
+		default:
+			components.Text(c, locales.StatusSaved()).SingleLine()
 		}
 	})
 }

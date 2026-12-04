@@ -67,6 +67,13 @@ type screen struct {
 	savedRev atomic.Uint64
 	// editors holds the open editor of each tab, on the UI thread only.
 	editors map[int]*tabEditor
+	// saveDialog is Dialog.Save; tests replace it.
+	saveDialog func(mygo.SaveDialogOptions) (string, error)
+	// runUI applies a change from another goroutine on the UI thread, as
+	// Window.Update does once the window exists.
+	runUI func(func())
+	// saveErr is why the last save to a file failed, until the next change.
+	saveErr error
 	// update is the newer version found at launch, if the build checks for updates.
 	update *mygo.Update
 	// db is checkpointed when the system suspends the app.
@@ -99,6 +106,7 @@ func (s *screen) markSaved(p preferences) {
 
 // change updates the preferences and counts the change.
 func (s *screen) change(change func(*preferences)) {
+	s.saveErr = nil
 	s.prefs.Update(func(p *preferences) {
 		change(p)
 		p.Rev++
@@ -232,7 +240,7 @@ func run(dataDir string) (err error) {
 	}
 	cell := state.NewCell(prefs)
 	jobManager := jobs.New(ctx)
-	s := &screen{prefs: cell, jobs: jobManager, db: db}
+	s := &screen{prefs: cell, jobs: jobManager, db: db, saveDialog: mygo.Dialog.Save}
 	saver := state.Autosave(cell, saveDelay, savePreferences(values, s.markSaved))
 	s.saver = saver
 	shutdown := newShutdownOwner(jobManager, saver, db)
@@ -256,6 +264,7 @@ func run(dataDir string) (err error) {
 		})
 		win := shell.Window()
 		s.win = win
+		s.runUI = win.Update
 		win.OnClosed(cell.Subscribe(func(preferences) { win.Invalidate() }))
 		win.OnClosed(saver.Err().Subscribe(func(error) { win.Invalidate() }))
 		// MyGo also calls OnClose during application quit, before destroying the window.

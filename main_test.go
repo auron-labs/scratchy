@@ -27,7 +27,7 @@ func newScreen(t *testing.T, initial preferences) *screen {
 	cell := state.NewCell(initial)
 	saver := state.Autosave(cell, time.Hour, func(context.Context, preferences) error { return nil })
 	t.Cleanup(func() { _ = saver.Close(context.Background()) })
-	return &screen{prefs: cell, saver: saver, jobs: jobs.New(t.Context())}
+	return &screen{prefs: cell, saver: saver, jobs: jobs.New(t.Context()), runUI: func(f func()) { f() }}
 }
 
 func newTester(s *screen) *ui.Tester {

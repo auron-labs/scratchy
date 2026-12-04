@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"path/filepath"
 	"scratchy/locales"
 	"slices"
 	"strings"
@@ -15,6 +16,8 @@ const titleMax = 24
 type tab struct {
 	ID      int    `json:"id"`
 	Content string `json:"content"`
+	// Path is the file the note was last saved to.
+	Path string `json:"path,omitempty"`
 }
 
 func validateTabs(tabs []tab) error {
@@ -79,6 +82,15 @@ func (p *preferences) nextTab() {
 	p.ActiveTab = p.Tabs[(p.activeIndex()+1)%len(p.Tabs)].ID
 }
 
+func (p *preferences) setPath(id int, path string) {
+	i := p.tabIndex(id)
+	if i < 0 {
+		return
+	}
+	p.Tabs = slices.Clone(p.Tabs)
+	p.Tabs[i].Path = path
+}
+
 func (p *preferences) setContent(id int, content string) {
 	i := p.tabIndex(id)
 	if i < 0 {
@@ -88,8 +100,12 @@ func (p *preferences) setContent(id int, content string) {
 	p.Tabs[i].Content = content
 }
 
-// tabTitle is the first non-empty line of the note, shortened, or "Untitled".
+// tabTitle is the name of the file the note was saved to, else its first
+// non-empty line, shortened, or "Untitled".
 func tabTitle(t tab) string {
+	if t.Path != "" {
+		return filepath.Base(t.Path)
+	}
 	for line := range strings.Lines(t.Content) {
 		line = strings.TrimSpace(line)
 		if line == "" {

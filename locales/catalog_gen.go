@@ -201,3 +201,53 @@ func Quit() string { return In(i18n.Locale()).Quit() }
 func (msgs Messages) Quit() string {
 	return Catalog.Format(msgs.locale, "quit", nil)
 }
+
+// SaveDialogTitle says "Save note"
+// in the language the app shows.
+func SaveDialogTitle() string { return In(i18n.Locale()).SaveDialogTitle() }
+
+// SaveDialogTitle says "Save note"
+// in the language of msgs.
+func (msgs Messages) SaveDialogTitle() string {
+	return Catalog.Format(msgs.locale, "saveDialogTitle", nil)
+}
+
+// SaveFailed says "Couldn't save the file: {reason}"
+// in the language the app shows.
+func SaveFailed(reason string) string { return In(i18n.Locale()).SaveFailed(reason) }
+
+// SaveFailed says "Couldn't save the file: {reason}"
+// in the language of msgs.
+func (msgs Messages) SaveFailed(reason string) string {
+	return Catalog.Format(msgs.locale, "saveFailed", map[string]any{"reason": reason})
+}
+
+// AutosaveFailed says "Couldn't save your notes"
+// in the language the app shows.
+func AutosaveFailed() string { return In(i18n.Locale()).AutosaveFailed() }
+
+// AutosaveFailed says "Couldn't save your notes"
+// in the language of msgs.
+func (msgs Messages) AutosaveFailed() string {
+	return Catalog.Format(msgs.locale, "autosaveFailed", nil)
+}
+
+// StatusSaved says "Saved"
+// in the language the app shows.
+func StatusSaved() string { return In(i18n.Locale()).StatusSaved() }
+
+// StatusSaved says "Saved"
+// in the language of msgs.
+func (msgs Messages) StatusSaved() string {
+	return Catalog.Format(msgs.locale, "statusSaved", nil)
+}
+
+// StatusSaving says "Saving…"
+// in the language the app shows.
+func StatusSaving() string { return In(i18n.Locale()).StatusSaving() }
+
+// StatusSaving says "Saving…"
+// in the language of msgs.
+func (msgs Messages) StatusSaving() string {
+	return Catalog.Format(msgs.locale, "statusSaving", nil)
+}

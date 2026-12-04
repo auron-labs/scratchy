@@ -40,5 +40,18 @@
   "newTab": "New tab",
   "closeTab": "Close tab",
   "moreActions": "More",
-  "quit": "Quit Scratchy"
+  "quit": "Quit Scratchy",
+  "saveDialogTitle": "Save note",
+  "saveFailed": "Couldn't save the file: {reason}",
+  "@saveFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "permission denied"
+      }
+    }
+  },
+  "autosaveFailed": "Couldn't save your notes",
+  "statusSaved": "Saved",
+  "statusSaving": "Saving…"
 }
