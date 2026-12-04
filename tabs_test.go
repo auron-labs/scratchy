@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/ui/editor"
 )
 
 func tabIDs(p preferences) []int {
@@ -222,5 +223,18 @@ func TestEmptyTabListsShortcutsWithoutBlockingTheEditor(t *testing.T) {
 	}
 	if tt.HasText("Switch note") {
 		t.Fatalf("shortcuts remain after typing: %q", tt.Texts())
+	}
+}
+
+func TestCmdBackspaceDeletesTheLine(t *testing.T) {
+	s := newScreen(t, preferences{Tabs: []tab{{ID: 1, Content: "one\ntwo\nthree"}}, ActiveTab: 1})
+	tt := newTester(s)
+	tt.Frame()
+	st := s.editors[1].state
+	st.GoTo(editor.Pos{Line: 1, Col: 3})
+	tt.Key(ui.Cmd, ui.KeyBackspace)
+	tt.Frame()
+	if got, pos := st.Buffer.String(), st.CursorPos(); got != "one\nthree" || pos.Line != 1 {
+		t.Fatalf("after Cmd+Backspace: %q, caret %+v", got, pos)
 	}
 }

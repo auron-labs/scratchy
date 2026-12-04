@@ -43,9 +43,14 @@ func (s *screen) shortcuts() []shortcut {
 }
 
 // editorBindings frees the keys of the panel's shortcuts from the editor,
-// which binds some of them, such as Ctrl+W, on Windows and Linux.
+// which binds some of them, such as Ctrl+W, on Windows and Linux. The
+// editor's delete-to-line-start key deletes the whole line instead.
 func (s *screen) editorBindings() []editor.Binding {
-	var bindings []editor.Binding
+	deleteLine := ui.Ctrl | ui.Shift
+	if runtime.GOOS == "darwin" {
+		deleteLine = ui.Cmd
+	}
+	bindings := []editor.Binding{{Mods: deleteLine, Key: ui.KeyBackspace, Command: editor.DeleteLine}}
 	for _, sc := range s.shortcuts() {
 		if sc.key != ui.KeyEscape {
 			bindings = append(bindings, editor.Binding{Mods: sc.mods, Key: sc.key, Command: editor.NoCommand})
