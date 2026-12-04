@@ -51,3 +51,5 @@ tool (
 	github.com/auron-labs/mygo-framework/v2/cmd/framework
 	github.com/egoist/mygo/cmd/mygo
 )
+
+replace github.com/egoist/mygo => github.com/auron-labs/mygo v0.11.2-0.20261204022817-b9795036dd17

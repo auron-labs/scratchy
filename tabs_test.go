@@ -238,3 +238,29 @@ func TestCmdBackspaceDeletesTheLine(t *testing.T) {
 		t.Fatalf("after Cmd+Backspace: %q, caret %+v", got, pos)
 	}
 }
+
+func TestMiddleDragPutsACaretOnEachNonEmptyLine(t *testing.T) {
+	s := newScreen(t, preferences{Tabs: []tab{{ID: 1, Content: "abcd\n\nabcd\nab"}}, ActiveTab: 1})
+	tt := newTester(s)
+	tt.Frame()
+	box, ok := tt.Find("Note")
+	if !ok {
+		t.Fatal("no editor")
+	}
+	st := s.editors[1].state
+	at := func(off int) (float32, float32) {
+		r, _ := st.Rect(off)
+		return box.X + r.X, box.Y + r.Y + r.H/2
+	}
+	x, y0 := at(3) // "abc|d"
+	_, y1 := at(len("abcd\n\nabcd\na"))
+	tt.PressButton(2, x, y0)
+	tt.Move(x, y1)
+	tt.ReleaseButton(2, x, y1)
+	tt.Frame()
+	tt.Type("-")
+	tt.Frame()
+	if got := st.Buffer.String(); got != "abc-d\n\nabc-d\nab-" {
+		t.Fatalf("after a middle drag and typing: %q", got)
+	}
+}
