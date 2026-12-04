@@ -116,5 +116,7 @@
   "closeNoteTitle": "Close this note?",
   "closeNoteMessage": "Its text will be deleted.",
   "closeNote": "Close note",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "wrapLines": "Wrap lines",
+  "stopWrappingLines": "Stop wrapping lines"
 }

@@ -523,3 +523,23 @@ func Cancel() string { return In(i18n.Locale()).Cancel() }
 func (msgs Messages) Cancel() string {
 	return Catalog.Format(msgs.locale, "cancel", nil)
 }
+
+// WrapLines says "Wrap lines"
+// in the language the app shows.
+func WrapLines() string { return In(i18n.Locale()).WrapLines() }
+
+// WrapLines says "Wrap lines"
+// in the language of msgs.
+func (msgs Messages) WrapLines() string {
+	return Catalog.Format(msgs.locale, "wrapLines", nil)
+}
+
+// StopWrappingLines says "Stop wrapping lines"
+// in the language the app shows.
+func StopWrappingLines() string { return In(i18n.Locale()).StopWrappingLines() }
+
+// StopWrappingLines says "Stop wrapping lines"
+// in the language of msgs.
+func (msgs Messages) StopWrappingLines() string {
+	return Catalog.Format(msgs.locale, "stopWrappingLines", nil)
+}

@@ -91,13 +91,14 @@ func TestOpenPreferencesMigratesAndPersists(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !defaults.ErrorReports || len(defaults.Tabs) != 1 || defaults.Tabs[0].Content != "" || defaults.ActiveTab != defaults.Tabs[0].ID {
+	if !defaults.ErrorReports || defaults.WordWrap || len(defaults.Tabs) != 1 || defaults.Tabs[0].Content != "" || defaults.ActiveTab != defaults.Tabs[0].ID {
 		t.Fatalf("defaults = %+v", defaults)
 	}
 	changed := defaults
 	changed.ErrorReports = false
 	changed.Hotkey = "Ctrl+Alt+Space"
 	changed.Pinned = true
+	changed.WordWrap = true
 	if err := changed.save(ctx, values); err != nil {
 		t.Fatal(err)
 	}
@@ -115,7 +116,7 @@ func TestOpenPreferencesMigratesAndPersists(t *testing.T) {
 		}
 	})
 	got, err := loadPreferences(ctx, values)
-	if err != nil || got.ErrorReports || got.Hotkey != "Ctrl+Alt+Space" || !got.Pinned || got.Theme != themeScratchyDark {
+	if err != nil || got.ErrorReports || got.Hotkey != "Ctrl+Alt+Space" || !got.Pinned || !got.WordWrap || got.Theme != themeScratchyDark {
 		t.Fatalf("reloaded = %+v, %v", got, err)
 	}
 }

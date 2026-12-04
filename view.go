@@ -72,6 +72,8 @@ func (s *screen) addTab() { s.change((*preferences).addTab) }
 
 func (s *screen) togglePinned() { s.change(func(p *preferences) { p.Pinned = !p.Pinned }) }
 
+func (s *screen) toggleWordWrap() { s.change(func(p *preferences) { p.WordWrap = !p.WordWrap }) }
+
 func (s *screen) nextTab() { s.change((*preferences).nextTab) }
 
 func (s *screen) closeActiveTab() { s.closeTab(s.prefs.Get().ActiveTab) }
@@ -169,6 +171,7 @@ func (s *screen) view(c *ui.Context) {
 	p := s.prefs.Get()
 	active := p.Tabs[p.activeIndex()]
 	te := s.editorFor(active)
+	te.state.SoftWrap = p.WordWrap
 	header := plain.HeaderHeight(c)
 	ui.Box(c).Absolute().Top(0).Left(0).Right(0).Height(header).Background(colorChrome)
 	ui.Column(c).Fill().Padding(header, 0, 0, 0).Children(func() {
@@ -253,6 +256,12 @@ func (s *screen) statusBar(c *ui.Context, p preferences, te *tabEditor) {
 			language = l.Name
 		}
 		caption(c, language)
+		wrap, wrapColor := locales.WrapLines(), colorSecondary
+		if p.WordWrap {
+			wrap, wrapColor = locales.StopWrappingLines(), colorAccent
+		}
+		components.IconButton(c.Key("wordWrap"), lucide.TextWrap(), wrap, components.IconButtonCompact).
+			TextColor(wrapColor).OnClick(s.toggleWordWrap)
 		pos := te.state.CursorPos()
 		column := utf8.RuneCountInString(te.state.Buffer.Line(pos.Line)[:pos.Col]) + 1
 		caption(c, locales.CursorPosition(pos.Line+1, column))

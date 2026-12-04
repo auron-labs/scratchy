@@ -264,3 +264,26 @@ func TestMiddleDragPutsACaretOnEachNonEmptyLine(t *testing.T) {
 		t.Fatalf("after a middle drag and typing: %q", got)
 	}
 }
+
+func TestWordWrapToggle(t *testing.T) {
+	s := newScreen(t, preferences{})
+	tt := newTester(s)
+	tt.Frame()
+	if s.editors[1].state.SoftWrap {
+		t.Fatal("lines wrap by default")
+	}
+	if err := tt.Click("Wrap lines"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if !s.prefs.Get().WordWrap || !s.editors[1].state.SoftWrap {
+		t.Fatal("the toggle did not wrap lines")
+	}
+	if err := tt.Click("Stop wrapping lines"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if s.prefs.Get().WordWrap || s.editors[1].state.SoftWrap {
+		t.Fatal("the toggle did not stop wrapping lines")
+	}
+}
