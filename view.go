@@ -36,6 +36,7 @@ func (s *screen) shortcuts() []shortcut {
 		{ui.Cmd, ui.KeyT, s.addTab},
 		{ui.Cmd, ui.KeyW, s.closeActiveTab},
 		{ui.Cmd, ui.KeyS, s.saveActiveTab},
+		{ui.Cmd, ui.KeyP, s.togglePinned},
 		{ui.Ctrl, ui.KeyTab, s.nextTab},
 		{0, ui.KeyEscape, s.hide},
 	}
@@ -63,6 +64,8 @@ func (s *screen) hide() {
 }
 
 func (s *screen) addTab() { s.change((*preferences).addTab) }
+
+func (s *screen) togglePinned() { s.change(func(p *preferences) { p.Pinned = !p.Pinned }) }
 
 func (s *screen) nextTab() { s.change((*preferences).nextTab) }
 
@@ -164,10 +167,16 @@ func (s *screen) tabBar(c *ui.Context) {
 	}
 }
 
-// tabActions is the shell's trailing header content: new tab and the menu.
+// tabActions is the shell's trailing header content: new tab, pin and the menu.
 func (s *screen) tabActions(c *ui.Context) {
 	components.IconButton(c, lucide.Plus(), locales.NewTab(), components.IconButtonPlain).
 		Size(28, 28).Background(colorAccent).TextColor(colorOnAccent).OnClick(s.addTab)
+	pinned := s.prefs.Get().Pinned
+	icon, label, color := lucide.Pin(), locales.KeepOnTop(), colorSecondary
+	if pinned {
+		icon, label, color = lucide.PinOff(), locales.StopKeepingOnTop(), colorAccent
+	}
+	components.IconButton(c, icon, label, components.IconButtonPlain).TextColor(color).OnClick(s.togglePinned)
 	more := components.IconButton(c, lucide.Ellipsis(), locales.MoreActions(), components.IconButtonPlain)
 	components.MenuButton(c, more, func(m *components.Menu) {
 		if m.Item(locales.Settings()).Chosen() {

@@ -172,6 +172,26 @@ func (msgs Messages) NewTab() string {
 	return Catalog.Format(msgs.locale, "newTab", nil)
 }
 
+// KeepOnTop says "Keep on top"
+// in the language the app shows.
+func KeepOnTop() string { return In(i18n.Locale()).KeepOnTop() }
+
+// KeepOnTop says "Keep on top"
+// in the language of msgs.
+func (msgs Messages) KeepOnTop() string {
+	return Catalog.Format(msgs.locale, "keepOnTop", nil)
+}
+
+// StopKeepingOnTop says "Stop keeping on top"
+// in the language the app shows.
+func StopKeepingOnTop() string { return In(i18n.Locale()).StopKeepingOnTop() }
+
+// StopKeepingOnTop says "Stop keeping on top"
+// in the language of msgs.
+func (msgs Messages) StopKeepingOnTop() string {
+	return Catalog.Format(msgs.locale, "stopKeepingOnTop", nil)
+}
+
 // CloseTab says "Close tab"
 // in the language the app shows.
 func CloseTab() string { return In(i18n.Locale()).CloseTab() }

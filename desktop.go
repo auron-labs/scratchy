@@ -49,9 +49,9 @@ func (s *screen) toggle() {
 }
 
 // hideOnBlur hides the panel when the user clicks elsewhere, except while a
-// native dialog of the panel's own has the focus.
+// native dialog of the panel's own has the focus or the panel is pinned.
 func (s *screen) hideOnBlur() {
-	if !s.dialogOpen.Load() {
+	if !s.dialogOpen.Load() && !s.prefs.Get().Pinned {
 		s.hide()
 	}
 }

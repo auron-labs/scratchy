@@ -192,3 +192,21 @@ func TestHotkeyAndThemeSurviveARestart(t *testing.T) {
 		t.Fatalf("restarted preferences = %+v", got)
 	}
 }
+
+func TestPinnedPanelStaysOpenOnBlur(t *testing.T) {
+	s := newScreen(t, preferences{})
+	s.settings.recording = true // hide ends a recording, which shows whether it ran
+	s.hotkeys = &fakeHotkeys{registered: map[string]bool{}}
+
+	s.togglePinned()
+	s.hideOnBlur()
+	if !s.settings.recording {
+		t.Fatal("a pinned panel hid on blur")
+	}
+
+	s.togglePinned()
+	s.hideOnBlur()
+	if s.settings.recording {
+		t.Fatal("an unpinned panel stayed open on blur")
+	}
+}

@@ -161,7 +161,7 @@ func openPreferences(ctx context.Context, dir string) (*database.Database, *sett
 	if err != nil {
 		return nil, nil, errors.Join(fmt.Errorf("open preferences: %w", err), db.Close())
 	}
-	values, err := settings.New(store, tabsKey, activeTabKey, hotkeyKey, themeKey, errorReportsKey)
+	values, err := settings.New(store, tabsKey, activeTabKey, hotkeyKey, themeKey, errorReportsKey, pinnedKey)
 	if err != nil {
 		return nil, nil, errors.Join(fmt.Errorf("register preferences: %w", err), db.Close())
 	}

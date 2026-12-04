@@ -38,6 +38,8 @@
   "editorLabel": "Note",
   "tabListLabel": "Notes",
   "newTab": "New tab",
+  "keepOnTop": "Keep on top",
+  "stopKeepingOnTop": "Stop keeping on top",
   "closeTab": "Close tab",
   "moreActions": "More",
   "quit": "Quit Scratchy",

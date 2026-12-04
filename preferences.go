@@ -17,6 +17,8 @@ var (
 	themeKey     = settings.NewKey("native.theme", themeScratchyDark, oneOf(themeScratchyDark))
 	// errorReportsKey only matters to builds with a Sentry DSN.
 	errorReportsKey = settings.NewKey("native.error_reports", true, nil)
+	// pinnedKey keeps the panel open when the user clicks elsewhere.
+	pinnedKey = settings.NewKey("native.pinned", false, nil)
 )
 
 // themeScratchyDark is the only theme so far.
@@ -38,6 +40,7 @@ type preferences struct {
 	Hotkey       string
 	Theme        string
 	ErrorReports bool
+	Pinned       bool
 	// Rev counts changes, so the view can tell whether the saver has caught
 	// up. It is not persisted.
 	Rev uint64
@@ -45,12 +48,13 @@ type preferences struct {
 
 func loadPreferences(ctx context.Context, values *settings.Values) (preferences, error) {
 	var p preferences
-	var errs [5]error
+	var errs [6]error
 	p.Tabs, errs[0] = settings.Get(ctx, values, tabsKey)
 	p.ActiveTab, errs[1] = settings.Get(ctx, values, activeTabKey)
 	p.Hotkey, errs[2] = settings.Get(ctx, values, hotkeyKey)
 	p.Theme, errs[3] = settings.Get(ctx, values, themeKey)
 	p.ErrorReports, errs[4] = settings.Get(ctx, values, errorReportsKey)
+	p.Pinned, errs[5] = settings.Get(ctx, values, pinnedKey)
 	if err := errors.Join(errs[:]...); err != nil {
 		return p, fmt.Errorf("read preferences: %w", err)
 	}
@@ -68,6 +72,7 @@ func (p preferences) save(ctx context.Context, values *settings.Values) error {
 		settings.Set(ctx, values, hotkeyKey, p.Hotkey),
 		settings.Set(ctx, values, themeKey, p.Theme),
 		settings.Set(ctx, values, errorReportsKey, p.ErrorReports),
+		settings.Set(ctx, values, pinnedKey, p.Pinned),
 	)
 	if err != nil {
 		return fmt.Errorf("write preferences: %w", err)
