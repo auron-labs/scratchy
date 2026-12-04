@@ -1,5 +1,7 @@
 # Scratchy
 
+![Scratchy. Your scratchpad, one hotkey away.](docs/readme-banner.jpg)
+
 A native MyGo application with Onevra components and typed SQLite preferences.
 
 Onevra is maintained in the framework module and uses its release version.
@@ -81,6 +83,10 @@ nothing is initialised or sent. The home directory is replaced with `~` in
 error text.
 
 ## Tasks
+
+`mise run setup` downloads the Go modules and installs the Git hooks.
+`mise run check` runs every lint and format check, and `mise run fix` applies
+the automatic fixes.
 
 `mise run dev` runs the app with live reload, `mise run test` runs the tests
 against an empty home directory, `mise run dist` packages the app for this

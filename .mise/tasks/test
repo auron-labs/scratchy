@@ -4,7 +4,10 @@ set -euo pipefail
 
 # Keep Go's caches and settings, which default to paths under the home
 # directory.
-GOCACHE="$(go env GOCACHE)" GOMODCACHE="$(go env GOMODCACHE)" GOPATH="$(go env GOPATH)" GOENV="$(go env GOENV)"
+GOCACHE="$(go env GOCACHE)"
+GOMODCACHE="$(go env GOMODCACHE)"
+GOPATH="$(go env GOPATH)"
+GOENV="$(go env GOENV)"
 export GOCACHE GOMODCACHE GOPATH GOENV
 
 home="$(mktemp -d)"

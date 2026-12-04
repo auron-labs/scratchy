@@ -4,7 +4,17 @@ betterleaks = "1.10.1"
 go = "1.27.4"
 golangci-lint = "2.15.0"
 hk = "2.15.0"
+pinact = "5.0.2"
 pkl = "0.33.1"
+shellcheck = "0.11.0"
+shfmt = "3.15.0"
+tombi = "1.11.3"
+zizmor = "1.33.1"
+
+[tasks.setup]
+description = "Install dependencies and Git hooks"
+depends = ["deps"]
+run = "hk install --mise"
 
 [tasks.deps]
 description = "Install all project dependencies"
@@ -13,6 +23,14 @@ run = "go mod download"
 [tasks.dev]
 description = "Run the app from source with live reload; on macOS, signed so it keeps its permissions"
 run = "go tool framework dev"
+
+[tasks.check]
+description = "Run every lint and format check"
+run = "hk check --all"
+
+[tasks.fix]
+description = "Apply automatic lint and format fixes"
+run = "hk fix --all"
 
 [env]
 BETTERLEAKS_CONFIG = "{{ config_root }}/.betterleaks.toml"
