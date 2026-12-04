@@ -71,9 +71,45 @@ func (s *screen) nextTab() { s.change((*preferences).nextTab) }
 
 func (s *screen) closeActiveTab() { s.closeTab(s.prefs.Get().ActiveTab) }
 
+// closeTab closes a tab, asking first when it holds text.
 func (s *screen) closeTab(id int) {
+	p := s.prefs.Get()
+	i := p.tabIndex(id)
+	if i < 0 {
+		return
+	}
+	// The buffer can be ahead of the preferences until the next frame syncs it.
+	text := p.Tabs[i].Content
+	if te, ok := s.editors[id]; ok {
+		text = te.state.Buffer.String()
+	}
+	if strings.TrimSpace(text) != "" {
+		s.confirmClose = id
+		return
+	}
+	s.removeTab(id)
+}
+
+// removeTab closes a tab. The last tab is replaced by an empty one.
+func (s *screen) removeTab(id int) {
 	delete(s.editors, id)
 	s.change(func(p *preferences) { p.closeTab(id) })
+}
+
+func (s *screen) confirmCloseView(c *ui.Context) {
+	open := s.confirmClose != 0
+	result := components.AlertDialog(c, &open, components.AlertDialogOptions{
+		Title:        locales.CloseNoteTitle(),
+		Message:      locales.CloseNoteMessage(),
+		ConfirmLabel: locales.CloseNote(),
+		CancelLabel:  locales.Cancel(),
+	})
+	if result == components.DialogConfirmed {
+		s.removeTab(s.confirmClose)
+	}
+	if !open {
+		s.confirmClose = 0
+	}
 }
 
 // editorFor returns the editor of t, creating it from the stored text on first use.
@@ -137,6 +173,7 @@ func (s *screen) view(c *ui.Context) {
 	})
 	s.syncContent(active.ID, te)
 	s.settingsView(c, p)
+	s.confirmCloseView(c)
 }
 
 // tabBar is the shell's leading header content: one tab per note, with a close

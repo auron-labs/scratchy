@@ -84,6 +84,8 @@ type screen struct {
 	runUI func(func())
 	// saveErr is why the last save to a file failed, until the next change.
 	saveErr error
+	// confirmClose is the tab whose closing awaits confirmation, or 0.
+	confirmClose int
 	// hotkeys registers the global hotkey.
 	hotkeys globalShortcuts
 	// settings is the settings dialog's state, on the UI thread only.

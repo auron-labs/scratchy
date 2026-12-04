@@ -112,5 +112,9 @@
   "hide": "Hide",
   "hintNewNote": "New note",
   "hintSwitchNote": "Switch note",
-  "hintHide": "Hide Scratchy"
+  "hintHide": "Hide Scratchy",
+  "closeNoteTitle": "Close this note?",
+  "closeNoteMessage": "Its text will be deleted.",
+  "closeNote": "Close note",
+  "cancel": "Cancel"
 }

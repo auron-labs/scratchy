@@ -139,12 +139,41 @@ func TestPanelShortcutsAndTabBar(t *testing.T) {
 	if err := tt.Click("Close tab"); err != nil {
 		t.Fatal(err)
 	}
+	if err := tt.Click("Close note"); err != nil {
+		t.Fatal(err)
+	}
 	if got := s.prefs.Get(); !slices.Equal(tabIDs(got), []int{1, 3}) || got.ActiveTab != 3 {
 		t.Fatalf("after the close button: %v active %d", tabIDs(got), got.ActiveTab)
 	}
 	tt.Key(ui.Cmd, ui.KeyW)
 	if got := s.prefs.Get(); !slices.Equal(tabIDs(got), []int{1}) || got.ActiveTab != 1 {
-		t.Fatalf("after close shortcut: %v active %d", tabIDs(got), got.ActiveTab)
+		t.Fatalf("closing an empty tab: %v active %d", tabIDs(got), got.ActiveTab)
+	}
+}
+
+func TestClosingATabWithTextAsksFirst(t *testing.T) {
+	s := newScreen(t, preferences{Tabs: []tab{{ID: 1, Content: "alpha"}, {ID: 2}}, ActiveTab: 2})
+	tt := newTester(s)
+	tt.Frame()
+	// Typed text not yet synced to the preferences still counts.
+	tt.Type("beta")
+	tt.Key(ui.Cmd, ui.KeyW)
+	tt.Frame()
+	if err := tt.Click("Cancel"); err != nil {
+		t.Fatalf("no confirmation for a typed note: %v %q", err, tt.Texts())
+	}
+	tt.Frame()
+	if got := s.prefs.Get(); !slices.Equal(tabIDs(got), []int{1, 2}) || tt.HasText("Close this note?") {
+		t.Fatalf("after cancel: %v, texts %q", tabIDs(got), tt.Texts())
+	}
+
+	tt.Key(ui.Cmd, ui.KeyW)
+	tt.Frame()
+	if err := tt.Click("Close note"); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.prefs.Get(); !slices.Equal(tabIDs(got), []int{1}) {
+		t.Fatalf("after confirming: %v", tabIDs(got))
 	}
 }
 

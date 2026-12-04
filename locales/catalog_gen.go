@@ -483,3 +483,43 @@ func HintHide() string { return In(i18n.Locale()).HintHide() }
 func (msgs Messages) HintHide() string {
 	return Catalog.Format(msgs.locale, "hintHide", nil)
 }
+
+// CloseNoteTitle says "Close this note?"
+// in the language the app shows.
+func CloseNoteTitle() string { return In(i18n.Locale()).CloseNoteTitle() }
+
+// CloseNoteTitle says "Close this note?"
+// in the language of msgs.
+func (msgs Messages) CloseNoteTitle() string {
+	return Catalog.Format(msgs.locale, "closeNoteTitle", nil)
+}
+
+// CloseNoteMessage says "Its text will be deleted."
+// in the language the app shows.
+func CloseNoteMessage() string { return In(i18n.Locale()).CloseNoteMessage() }
+
+// CloseNoteMessage says "Its text will be deleted."
+// in the language of msgs.
+func (msgs Messages) CloseNoteMessage() string {
+	return Catalog.Format(msgs.locale, "closeNoteMessage", nil)
+}
+
+// CloseNote says "Close note"
+// in the language the app shows.
+func CloseNote() string { return In(i18n.Locale()).CloseNote() }
+
+// CloseNote says "Close note"
+// in the language of msgs.
+func (msgs Messages) CloseNote() string {
+	return Catalog.Format(msgs.locale, "closeNote", nil)
+}
+
+// Cancel says "Cancel"
+// in the language the app shows.
+func Cancel() string { return In(i18n.Locale()).Cancel() }
+
+// Cancel says "Cancel"
+// in the language of msgs.
+func (msgs Messages) Cancel() string {
+	return Catalog.Format(msgs.locale, "cancel", nil)
+}
