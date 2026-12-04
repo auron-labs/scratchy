@@ -32,5 +32,13 @@
     }
   },
   "updateRestart": "Restart to finish updating",
-  "updateFailed": "The update could not be installed."
+  "updateFailed": "The update could not be installed.",
+  "untitled": "Untitled",
+  "editorPlaceholder": "Start typing — notes save as you go",
+  "editorLabel": "Note",
+  "tabListLabel": "Notes",
+  "newTab": "New tab",
+  "closeTab": "Close tab",
+  "moreActions": "More",
+  "quit": "Quit Scratchy"
 }

@@ -85,10 +85,19 @@ func TestNativeMCP(t *testing.T) {
 		} `json:"targets"`
 	}
 	callNativeTool(ctx, t, session, "mygo_inspect", map[string]any{"session_id": id}, &observation)
-	if observation.ID == "" || !slices.Contains(observation.Labels, appName) {
+	if observation.ID == "" || !slices.Contains(observation.Labels, "New tab") {
 		t.Fatalf("native view not inspectable: %+v", observation)
 	}
-	result := callNativeTool(ctx, t, session, "mygo_screenshot", map[string]any{"session_id": id}, nil)
+	result := callNativeTool(ctx, t, session, "mygo_click_label", map[string]any{
+		"session_id": id, "observation_id": observation.ID, "label": "New tab", "screenshot": true,
+	}, &observation)
+	if untitled := slices.DeleteFunc(slices.Clone(observation.Labels), func(l string) bool { return l != "Untitled" }); len(untitled) != 2 {
+		t.Fatalf("MCP click did not add a tab: %v", observation.Labels)
+	}
+	callNativeTool(ctx, t, session, "mygo_inspect", map[string]any{"session_id": discovered.Sessions[1].ID}, &observation)
+	if slices.Contains(observation.Labels, "Untitled") && len(slices.DeleteFunc(slices.Clone(observation.Labels), func(l string) bool { return l != "Untitled" })) != 1 {
+		t.Fatal("fixture state leaked into another fixture")
+	}
 	for _, content := range result.Content {
 		if image, ok := content.(*sdk.ImageContent); ok {
 			decoded, err := png.Decode(bytes.NewReader(image.Data))

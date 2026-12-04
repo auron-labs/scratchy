@@ -121,3 +121,83 @@ func UpdateFailed() string { return In(i18n.Locale()).UpdateFailed() }
 func (msgs Messages) UpdateFailed() string {
 	return Catalog.Format(msgs.locale, "updateFailed", nil)
 }
+
+// Untitled says "Untitled"
+// in the language the app shows.
+func Untitled() string { return In(i18n.Locale()).Untitled() }
+
+// Untitled says "Untitled"
+// in the language of msgs.
+func (msgs Messages) Untitled() string {
+	return Catalog.Format(msgs.locale, "untitled", nil)
+}
+
+// EditorPlaceholder says "Start typing — notes save as you go"
+// in the language the app shows.
+func EditorPlaceholder() string { return In(i18n.Locale()).EditorPlaceholder() }
+
+// EditorPlaceholder says "Start typing — notes save as you go"
+// in the language of msgs.
+func (msgs Messages) EditorPlaceholder() string {
+	return Catalog.Format(msgs.locale, "editorPlaceholder", nil)
+}
+
+// EditorLabel says "Note"
+// in the language the app shows.
+func EditorLabel() string { return In(i18n.Locale()).EditorLabel() }
+
+// EditorLabel says "Note"
+// in the language of msgs.
+func (msgs Messages) EditorLabel() string {
+	return Catalog.Format(msgs.locale, "editorLabel", nil)
+}
+
+// TabListLabel says "Notes"
+// in the language the app shows.
+func TabListLabel() string { return In(i18n.Locale()).TabListLabel() }
+
+// TabListLabel says "Notes"
+// in the language of msgs.
+func (msgs Messages) TabListLabel() string {
+	return Catalog.Format(msgs.locale, "tabListLabel", nil)
+}
+
+// NewTab says "New tab"
+// in the language the app shows.
+func NewTab() string { return In(i18n.Locale()).NewTab() }
+
+// NewTab says "New tab"
+// in the language of msgs.
+func (msgs Messages) NewTab() string {
+	return Catalog.Format(msgs.locale, "newTab", nil)
+}
+
+// CloseTab says "Close tab"
+// in the language the app shows.
+func CloseTab() string { return In(i18n.Locale()).CloseTab() }
+
+// CloseTab says "Close tab"
+// in the language of msgs.
+func (msgs Messages) CloseTab() string {
+	return Catalog.Format(msgs.locale, "closeTab", nil)
+}
+
+// MoreActions says "More"
+// in the language the app shows.
+func MoreActions() string { return In(i18n.Locale()).MoreActions() }
+
+// MoreActions says "More"
+// in the language of msgs.
+func (msgs Messages) MoreActions() string {
+	return Catalog.Format(msgs.locale, "moreActions", nil)
+}
+
+// Quit says "Quit Scratchy"
+// in the language the app shows.
+func Quit() string { return In(i18n.Locale()).Quit() }
+
+// Quit says "Quit Scratchy"
+// in the language of msgs.
+func (msgs Messages) Quit() string {
+	return Catalog.Format(msgs.locale, "quit", nil)
+}

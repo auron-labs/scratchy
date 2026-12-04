@@ -21,6 +21,9 @@ import (
 // newScreen returns a screen whose preferences are never persisted.
 func newScreen(t *testing.T, initial preferences) *screen {
 	t.Helper()
+	if len(initial.Tabs) == 0 {
+		initial.Tabs, initial.ActiveTab = []tab{{ID: 1}}, 1
+	}
 	cell := state.NewCell(initial)
 	saver := state.Autosave(cell, time.Hour, func(context.Context, preferences) error { return nil })
 	t.Cleanup(func() { _ = saver.Close(context.Background()) })
@@ -28,7 +31,7 @@ func newScreen(t *testing.T, initial preferences) *screen {
 }
 
 func newTester(s *screen) *ui.Tester {
-	return ui.NewTester(func(c *ui.Context) { theme.Apply(c); s.view(c) }, panelWidth, panelHeight)
+	return ui.NewTester(func(c *ui.Context) { theme.Apply(c); s.harnessView(c) }, panelWidth, panelHeight)
 }
 
 func persistentScreen(t *testing.T, dir string) (*screen, *database.Database) {
@@ -41,10 +44,10 @@ func persistentScreen(t *testing.T, dir string) (*screen, *database.Database) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cell := state.NewCell(initial)
-	saver := state.Autosave(cell, time.Hour, savePreferences(values))
-	t.Cleanup(func() { _ = saver.Close(context.Background()) })
-	return &screen{prefs: cell, saver: saver, jobs: jobs.New(t.Context()), db: db}, db
+	s := &screen{prefs: state.NewCell(initial), jobs: jobs.New(t.Context()), db: db}
+	s.saver = state.Autosave(s.prefs, time.Hour, savePreferences(values, s.markSaved))
+	t.Cleanup(func() { _ = s.saver.Close(context.Background()) })
+	return s, db
 }
 
 // walSize returns the size of the write-ahead log, or zero if it does not exist.
@@ -85,10 +88,10 @@ func TestOpenPreferencesMigratesAndPersists(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !defaults.ErrorReports {
+	if !defaults.ErrorReports || len(defaults.Tabs) != 1 || defaults.Tabs[0].Content != "" || defaults.ActiveTab != defaults.Tabs[0].ID {
 		t.Fatalf("defaults = %+v", defaults)
 	}
-	if err := (preferences{ErrorReports: false}).save(ctx, values); err != nil {
+	if err := (preferences{Tabs: defaults.Tabs, ActiveTab: defaults.ActiveTab}).save(ctx, values); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.Close(); err != nil {
@@ -115,7 +118,7 @@ func TestSaveFailureBlocksClose(t *testing.T) {
 	if err := db.Close(); err != nil {
 		t.Fatal(err)
 	}
-	s.prefs.Update(func(p *preferences) { p.ErrorReports = !p.ErrorReports })
+	s.change(func(p *preferences) { p.ErrorReports = !p.ErrorReports })
 	var event mygo.CloseEvent
 	s.beforeClose(&event)
 	if !event.DefaultPrevented() {
@@ -127,7 +130,7 @@ func TestSuspendSavesPreferencesAndCheckpoints(t *testing.T) {
 	dir := t.TempDir()
 	s, db := persistentScreen(t, dir)
 	t.Cleanup(func() { _ = db.Close() })
-	s.prefs.Update(func(p *preferences) { p.ErrorReports = false })
+	s.change(func(p *preferences) { p.ErrorReports = false })
 
 	s.suspend()
 

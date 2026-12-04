@@ -25,11 +25,9 @@ import (
 	"github.com/auron-labs/mygo-framework/v2/state"
 
 	mygomcp "github.com/auron-labs/mygo-framework/v2/mygomcp"
-	"github.com/auron-labs/mygo-framework/v2/onevra/components"
 	"github.com/auron-labs/mygo-framework/v2/onevra/shells/plain"
 	"github.com/auron-labs/mygo-framework/v2/onevra/theme"
 	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/ui"
 )
 
 const (
@@ -65,23 +63,20 @@ type screen struct {
 	// dialogOpen is set while a native dialog is open: the panel loses focus to
 	// it, and must not hide as if the user had clicked elsewhere.
 	dialogOpen atomic.Bool
+	// savedRev is the Rev of the preferences the saver last wrote.
+	savedRev atomic.Uint64
+	// editors holds the open editor of each tab, on the UI thread only.
+	editors map[int]*tabEditor
 	// update is the newer version found at launch, if the build checks for updates.
 	update *mygo.Update
 	// db is checkpointed when the system suspends the app.
 	db *database.Database
 }
 
-func (s *screen) view(c *ui.Context) {
-	ui.Column(c).Fill().Padding(24).Gap(12).Children(func() {
-		components.Text(c, appName).FontSize(22).Bold()
-		s.updateView(c)
-	})
-}
-
 // savePreferences returns the autosave function for values. It reports each
 // failure once; callers that receive the error from Flush must not report it
-// again.
-func savePreferences(values *settings.Values) func(context.Context, preferences) error {
+// again. saved is called after each successful save.
+func savePreferences(values *settings.Values, saved func(preferences)) func(context.Context, preferences) error {
 	return func(ctx context.Context, p preferences) error {
 		if err := p.save(ctx, values); err != nil {
 			err = fmt.Errorf("save preferences: %w", err)
@@ -89,8 +84,25 @@ func savePreferences(values *settings.Values) func(context.Context, preferences)
 			errorreport.Capture(err, "preferences.save", "ui")
 			return err
 		}
+		saved(p)
 		return nil
 	}
+}
+
+// markSaved records that p reached the database and redraws the status.
+func (s *screen) markSaved(p preferences) {
+	s.savedRev.Store(p.Rev)
+	if s.win != nil {
+		s.win.Invalidate()
+	}
+}
+
+// change updates the preferences and counts the change.
+func (s *screen) change(change func(*preferences)) {
+	s.prefs.Update(func(p *preferences) {
+		change(p)
+		p.Rev++
+	})
 }
 
 // beforeClose saves pending preferences and keeps the window open, showing the
@@ -138,7 +150,7 @@ func openPreferences(ctx context.Context, dir string) (*database.Database, *sett
 	if err != nil {
 		return nil, nil, errors.Join(fmt.Errorf("open preferences: %w", err), db.Close())
 	}
-	values, err := settings.New(store, errorReportsKey)
+	values, err := settings.New(store, tabsKey, activeTabKey, errorReportsKey)
 	if err != nil {
 		return nil, nil, errors.Join(fmt.Errorf("register preferences: %w", err), db.Close())
 	}
@@ -219,11 +231,12 @@ func run(dataDir string) (err error) {
 		return errors.Join(fmt.Errorf("load preferences: %w", err), db.Close())
 	}
 	cell := state.NewCell(prefs)
-	saver := state.Autosave(cell, saveDelay, savePreferences(values))
 	jobManager := jobs.New(ctx)
+	s := &screen{prefs: cell, jobs: jobManager, db: db}
+	saver := state.Autosave(cell, saveDelay, savePreferences(values, s.markSaved))
+	s.saver = saver
 	shutdown := newShutdownOwner(jobManager, saver, db)
 	defer func() { err = errors.Join(err, shutdown(context.Background())) }()
-	s := &screen{prefs: cell, saver: saver, jobs: jobManager, db: db}
 	lifecycleHelper, err := s.newLifecycleHelper(shutdown)
 	if err != nil {
 		return err
@@ -239,6 +252,7 @@ func run(dataDir string) (err error) {
 		shell := plain.NewShell(plain.ShellOptions{
 			Title: appName, Width: panelWidth, Height: panelHeight, MinWidth: panelWidth, MinHeight: panelHeight,
 			Panel: true, Hidden: true, Theme: theme.Onevra, Content: s.view,
+			HeaderLeading: s.tabBar, HeaderActions: s.tabActions,
 		})
 		win := shell.Window()
 		s.win = win

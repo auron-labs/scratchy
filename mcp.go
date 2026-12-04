@@ -17,14 +17,26 @@ func nativeFixture() mygomcp.Fixture {
 		Factory: func() (func(*ui.Context), func(), error) {
 			manager := jobs.New(context.Background())
 			// The harness never persists preferences.
-			cell := state.NewCell(preferences{})
+			cell := state.NewCell(preferences{Tabs: []tab{{ID: 1}}, ActiveTab: 1})
 			saver := state.Autosave(cell, saveDelay, func(context.Context, preferences) error { return nil })
 			s := &screen{prefs: cell, saver: saver, jobs: manager}
 			cleanup := func() {
 				_ = saver.Close(context.Background())
 				_ = manager.Shutdown(context.Background())
 			}
-			return func(c *ui.Context) { theme.Apply(c); s.view(c) }, cleanup, nil
+			return func(c *ui.Context) { theme.Apply(c); s.harnessView(c) }, cleanup, nil
 		},
 	}
+}
+
+// harnessView builds the panel without a shell, which draws the tab bar in its
+// header: the bar sits in a header row above the content.
+func (s *screen) harnessView(c *ui.Context) {
+	ui.Column(c).Fill().Children(func() {
+		ui.Row(c).FillWidth().Height(48).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).Grow(1).Children(func() { s.tabBar(c) })
+			s.tabActions(c)
+		})
+		s.view(c)
+	})
 }
