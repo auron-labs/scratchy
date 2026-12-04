@@ -251,3 +251,123 @@ func StatusSaving() string { return In(i18n.Locale()).StatusSaving() }
 func (msgs Messages) StatusSaving() string {
 	return Catalog.Format(msgs.locale, "statusSaving", nil)
 }
+
+// Settings says "Settings"
+// in the language the app shows.
+func Settings() string { return In(i18n.Locale()).Settings() }
+
+// Settings says "Settings"
+// in the language of msgs.
+func (msgs Messages) Settings() string {
+	return Catalog.Format(msgs.locale, "settings", nil)
+}
+
+// Done says "Done"
+// in the language the app shows.
+func Done() string { return In(i18n.Locale()).Done() }
+
+// Done says "Done"
+// in the language of msgs.
+func (msgs Messages) Done() string {
+	return Catalog.Format(msgs.locale, "done", nil)
+}
+
+// HotkeyLabel says "Summon hotkey"
+// in the language the app shows.
+func HotkeyLabel() string { return In(i18n.Locale()).HotkeyLabel() }
+
+// HotkeyLabel says "Summon hotkey"
+// in the language of msgs.
+func (msgs Messages) HotkeyLabel() string {
+	return Catalog.Format(msgs.locale, "hotkeyLabel", nil)
+}
+
+// HotkeyRecorderLabel says "Record a new hotkey"
+// in the language the app shows.
+func HotkeyRecorderLabel() string { return In(i18n.Locale()).HotkeyRecorderLabel() }
+
+// HotkeyRecorderLabel says "Record a new hotkey"
+// in the language of msgs.
+func (msgs Messages) HotkeyRecorderLabel() string {
+	return Catalog.Format(msgs.locale, "hotkeyRecorderLabel", nil)
+}
+
+// HotkeyPrompt says "Press a shortcut…"
+// in the language the app shows.
+func HotkeyPrompt() string { return In(i18n.Locale()).HotkeyPrompt() }
+
+// HotkeyPrompt says "Press a shortcut…"
+// in the language of msgs.
+func (msgs Messages) HotkeyPrompt() string {
+	return Catalog.Format(msgs.locale, "hotkeyPrompt", nil)
+}
+
+// HotkeyNeedsModifier says "Include Ctrl, Alt, Shift or Cmd."
+// in the language the app shows.
+func HotkeyNeedsModifier() string { return In(i18n.Locale()).HotkeyNeedsModifier() }
+
+// HotkeyNeedsModifier says "Include Ctrl, Alt, Shift or Cmd."
+// in the language of msgs.
+func (msgs Messages) HotkeyNeedsModifier() string {
+	return Catalog.Format(msgs.locale, "hotkeyNeedsModifier", nil)
+}
+
+// HotkeyUnsupported says "That key can't be used in a hotkey."
+// in the language the app shows.
+func HotkeyUnsupported() string { return In(i18n.Locale()).HotkeyUnsupported() }
+
+// HotkeyUnsupported says "That key can't be used in a hotkey."
+// in the language of msgs.
+func (msgs Messages) HotkeyUnsupported() string {
+	return Catalog.Format(msgs.locale, "hotkeyUnsupported", nil)
+}
+
+// HotkeyFailed says "Couldn't use that hotkey: {reason}"
+// in the language the app shows.
+func HotkeyFailed(reason string) string { return In(i18n.Locale()).HotkeyFailed(reason) }
+
+// HotkeyFailed says "Couldn't use that hotkey: {reason}"
+// in the language of msgs.
+func (msgs Messages) HotkeyFailed(reason string) string {
+	return Catalog.Format(msgs.locale, "hotkeyFailed", map[string]any{"reason": reason})
+}
+
+// ThemeLabel says "Theme"
+// in the language the app shows.
+func ThemeLabel() string { return In(i18n.Locale()).ThemeLabel() }
+
+// ThemeLabel says "Theme"
+// in the language of msgs.
+func (msgs Messages) ThemeLabel() string {
+	return Catalog.Format(msgs.locale, "themeLabel", nil)
+}
+
+// ThemeScratchyDark says "Scratchy Dark"
+// in the language the app shows.
+func ThemeScratchyDark() string { return In(i18n.Locale()).ThemeScratchyDark() }
+
+// ThemeScratchyDark says "Scratchy Dark"
+// in the language of msgs.
+func (msgs Messages) ThemeScratchyDark() string {
+	return Catalog.Format(msgs.locale, "themeScratchyDark", nil)
+}
+
+// ErrorReports says "Send error reports"
+// in the language the app shows.
+func ErrorReports() string { return In(i18n.Locale()).ErrorReports() }
+
+// ErrorReports says "Send error reports"
+// in the language of msgs.
+func (msgs Messages) ErrorReports() string {
+	return Catalog.Format(msgs.locale, "errorReports", nil)
+}
+
+// ErrorReportsLabel says "Toggle sending error reports"
+// in the language the app shows.
+func ErrorReportsLabel() string { return In(i18n.Locale()).ErrorReportsLabel() }
+
+// ErrorReportsLabel says "Toggle sending error reports"
+// in the language of msgs.
+func (msgs Messages) ErrorReportsLabel() string {
+	return Catalog.Format(msgs.locale, "errorReportsLabel", nil)
+}

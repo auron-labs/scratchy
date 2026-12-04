@@ -12,7 +12,6 @@ import (
 
 	"github.com/auron-labs/mygo-framework/v2/database"
 	"github.com/auron-labs/mygo-framework/v2/jobs"
-	"github.com/auron-labs/mygo-framework/v2/onevra/theme"
 	"github.com/auron-labs/mygo-framework/v2/state"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -24,6 +23,7 @@ func newScreen(t *testing.T, initial preferences) *screen {
 	if len(initial.Tabs) == 0 {
 		initial.Tabs, initial.ActiveTab = []tab{{ID: 1}}, 1
 	}
+	initial.Hotkey, initial.Theme = defaultHotkey, themeScratchyDark
 	cell := state.NewCell(initial)
 	saver := state.Autosave(cell, time.Hour, func(context.Context, preferences) error { return nil })
 	t.Cleanup(func() { _ = saver.Close(context.Background()) })
@@ -31,7 +31,7 @@ func newScreen(t *testing.T, initial preferences) *screen {
 }
 
 func newTester(s *screen) *ui.Tester {
-	return ui.NewTester(func(c *ui.Context) { theme.Apply(c); s.harnessView(c) }, panelWidth, panelHeight)
+	return ui.NewTester(func(c *ui.Context) { c.SetTheme(scratchyTheme(c)); s.harnessView(c) }, panelWidth, panelHeight)
 }
 
 func persistentScreen(t *testing.T, dir string) (*screen, *database.Database) {
@@ -91,7 +91,10 @@ func TestOpenPreferencesMigratesAndPersists(t *testing.T) {
 	if !defaults.ErrorReports || len(defaults.Tabs) != 1 || defaults.Tabs[0].Content != "" || defaults.ActiveTab != defaults.Tabs[0].ID {
 		t.Fatalf("defaults = %+v", defaults)
 	}
-	if err := (preferences{Tabs: defaults.Tabs, ActiveTab: defaults.ActiveTab}).save(ctx, values); err != nil {
+	changed := defaults
+	changed.ErrorReports = false
+	changed.Hotkey = "Ctrl+Alt+Space"
+	if err := changed.save(ctx, values); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.Close(); err != nil {
@@ -108,7 +111,7 @@ func TestOpenPreferencesMigratesAndPersists(t *testing.T) {
 		}
 	})
 	got, err := loadPreferences(ctx, values)
-	if err != nil || got.ErrorReports {
+	if err != nil || got.ErrorReports || got.Hotkey != "Ctrl+Alt+Space" || got.Theme != themeScratchyDark {
 		t.Fatalf("reloaded = %+v, %v", got, err)
 	}
 }
@@ -207,6 +210,7 @@ func TestFoundUpdateOffersInstallAndReportsFailure(t *testing.T) {
 			finished <- st
 		}
 	})
+	s.settings.open = true
 	tt := newTester(s)
 	tt.Frame()
 	if !tt.HasText("Version 2.0.0 is available.") {

@@ -42,7 +42,7 @@ func (s *screen) show() {
 // toggle is the global hotkey's action.
 func (s *screen) toggle() {
 	if s.win.IsVisible() {
-		s.win.Hide()
+		s.hide()
 		return
 	}
 	s.show()
@@ -52,7 +52,7 @@ func (s *screen) toggle() {
 // native dialog of the panel's own has the focus.
 func (s *screen) hideOnBlur() {
 	if !s.dialogOpen.Load() {
-		s.win.Hide()
+		s.hide()
 	}
 }
 

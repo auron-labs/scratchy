@@ -46,7 +46,10 @@ func (s *screen) editorBindings() []editor.Binding {
 	return bindings
 }
 
+// hide hides the panel. A hotkey being recorded is given back first: the
+// panel can no longer take the new one.
 func (s *screen) hide() {
+	s.cancelRecording()
 	if s.win != nil {
 		s.win.Hide()
 	}
@@ -78,6 +81,8 @@ func (s *screen) editorFor(t tab) *tabEditor {
 			Buffer:      buffer,
 			Placeholder: locales.EditorPlaceholder(),
 			Label:       locales.EditorLabel(),
+			Font:        ui.Font{Family: monoFont, Size: editorFontSize},
+			Theme:       editorTheme(),
 			Bindings:    s.editorBindings(),
 		},
 		version: buffer.Version(),
@@ -107,11 +112,11 @@ func (s *screen) view(c *ui.Context) {
 	active := p.Tabs[p.activeIndex()]
 	te := s.editorFor(active)
 	ui.Column(c).Fill().Children(func() {
-		s.updateView(c)
 		editor.View(c.Key(active.ID), te.state).Grow(1).AutoFocus()
 		s.statusBar(c, p)
 	})
 	s.syncContent(active.ID, te)
+	s.settingsView(c, p)
 }
 
 // tabBar is the shell's leading header content: one tab per note, with a close
@@ -150,6 +155,9 @@ func (s *screen) tabActions(c *ui.Context) {
 		OnClick(s.addTab)
 	more := components.IconButton(c, lucide.Ellipsis(), locales.MoreActions(), components.IconButtonPlain)
 	components.MenuButton(c, more, func(m *components.Menu) {
+		if m.Item(locales.Settings()).Chosen() {
+			s.settings.open = true
+		}
 		if m.Item(locales.Quit()).Chosen() {
 			mygo.App.Quit()
 		}

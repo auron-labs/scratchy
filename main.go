@@ -26,7 +26,6 @@ import (
 
 	mygomcp "github.com/auron-labs/mygo-framework/v2/mygomcp"
 	"github.com/auron-labs/mygo-framework/v2/onevra/shells/plain"
-	"github.com/auron-labs/mygo-framework/v2/onevra/theme"
 	"github.com/egoist/mygo"
 )
 
@@ -74,6 +73,10 @@ type screen struct {
 	runUI func(func())
 	// saveErr is why the last save to a file failed, until the next change.
 	saveErr error
+	// hotkeys registers the global hotkey.
+	hotkeys globalShortcuts
+	// settings is the settings dialog's state, on the UI thread only.
+	settings settingsState
 	// update is the newer version found at launch, if the build checks for updates.
 	update *mygo.Update
 	// db is checkpointed when the system suspends the app.
@@ -158,7 +161,7 @@ func openPreferences(ctx context.Context, dir string) (*database.Database, *sett
 	if err != nil {
 		return nil, nil, errors.Join(fmt.Errorf("open preferences: %w", err), db.Close())
 	}
-	values, err := settings.New(store, tabsKey, activeTabKey, errorReportsKey)
+	values, err := settings.New(store, tabsKey, activeTabKey, hotkeyKey, themeKey, errorReportsKey)
 	if err != nil {
 		return nil, nil, errors.Join(fmt.Errorf("register preferences: %w", err), db.Close())
 	}
@@ -240,7 +243,7 @@ func run(dataDir string) (err error) {
 	}
 	cell := state.NewCell(prefs)
 	jobManager := jobs.New(ctx)
-	s := &screen{prefs: cell, jobs: jobManager, db: db, saveDialog: mygo.Dialog.Save}
+	s := &screen{prefs: cell, jobs: jobManager, db: db, saveDialog: mygo.Dialog.Save, hotkeys: mygo.GlobalShortcut}
 	saver := state.Autosave(cell, saveDelay, savePreferences(values, s.markSaved))
 	s.saver = saver
 	shutdown := newShutdownOwner(jobManager, saver, db)
@@ -254,12 +257,14 @@ func run(dataDir string) (err error) {
 	defer state.Select(cell, func(p preferences) bool { return p.ErrorReports }).Subscribe(errorreport.SetEnabled)()
 	mygo.App.OnSecondInstance(func([]string, string) { s.show() })
 	mygo.App.SetName(appName)
+	// Scratchy has one theme, a dark one, so native chrome follows it.
+	mygo.Theme.SetSource(mygo.ThemeDark)
 	// No Dock icon: the panel is summoned by the hotkey or the tray.
 	mygo.App.SetActivationPolicy(mygo.ActivationPolicyAccessory)
 	mygo.App.WhenReady(func() {
 		shell := plain.NewShell(plain.ShellOptions{
 			Title: appName, Width: panelWidth, Height: panelHeight, MinWidth: panelWidth, MinHeight: panelHeight,
-			Panel: true, Hidden: true, Theme: theme.Onevra, Content: s.view,
+			Panel: true, Hidden: true, Theme: scratchyTheme, Content: s.view,
 			HeaderLeading: s.tabBar, HeaderActions: s.tabActions,
 		})
 		win := shell.Window()
@@ -274,9 +279,7 @@ func run(dataDir string) (err error) {
 		win.OnClosed(func() { mygo.App.Quit() })
 		win.OnBlur(s.hideOnBlur)
 		mygo.App.SetMenu(s.menu())
-		if err := mygo.GlobalShortcut.Register(defaultHotkey, s.toggle); err != nil {
-			reportLifecycleError("hotkey.register", err)
-		}
+		s.registerHotkey(prefs.Hotkey)
 		win.OnReadyToShow(func() {
 			if shouldShowAtLaunch(mygo.App.WasOpenedAtLogin) {
 				s.show()

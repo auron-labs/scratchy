@@ -53,5 +53,25 @@
   },
   "autosaveFailed": "Couldn't save your notes",
   "statusSaved": "Saved",
-  "statusSaving": "Saving…"
+  "statusSaving": "Saving…",
+  "settings": "Settings",
+  "done": "Done",
+  "hotkeyLabel": "Summon hotkey",
+  "hotkeyRecorderLabel": "Record a new hotkey",
+  "hotkeyPrompt": "Press a shortcut…",
+  "hotkeyNeedsModifier": "Include Ctrl, Alt, Shift or Cmd.",
+  "hotkeyUnsupported": "That key can't be used in a hotkey.",
+  "hotkeyFailed": "Couldn't use that hotkey: {reason}",
+  "@hotkeyFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "already in use"
+      }
+    }
+  },
+  "themeLabel": "Theme",
+  "themeScratchyDark": "Scratchy Dark",
+  "errorReports": "Send error reports",
+  "errorReportsLabel": "Toggle sending error reports"
 }
