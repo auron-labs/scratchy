@@ -90,10 +90,15 @@ func (s *screen) closeTab(id int) {
 	s.removeTab(id)
 }
 
-// removeTab closes a tab. The last tab is replaced by an empty one.
+// removeTab closes a tab. The last tab is replaced by an empty one and the
+// panel hides.
 func (s *screen) removeTab(id int) {
+	last := len(s.prefs.Get().Tabs) == 1
 	delete(s.editors, id)
 	s.change(func(p *preferences) { p.closeTab(id) })
+	if last {
+		s.hide()
+	}
 }
 
 func (s *screen) confirmCloseView(c *ui.Context) {

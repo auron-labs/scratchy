@@ -153,6 +153,7 @@ func TestPanelShortcutsAndTabBar(t *testing.T) {
 
 func TestClosingATabWithTextAsksFirst(t *testing.T) {
 	s := newScreen(t, preferences{Tabs: []tab{{ID: 1, Content: "alpha"}, {ID: 2}}, ActiveTab: 2})
+	s.hotkeys = &fakeHotkeys{registered: map[string]bool{}}
 	tt := newTester(s)
 	tt.Frame()
 	// Typed text not yet synced to the preferences still counts.
@@ -174,6 +175,18 @@ func TestClosingATabWithTextAsksFirst(t *testing.T) {
 	}
 	if got := s.prefs.Get(); !slices.Equal(tabIDs(got), []int{1}) {
 		t.Fatalf("after confirming: %v", tabIDs(got))
+	}
+
+	// The last tab is replaced by an empty one and the panel hides.
+	s.settings.recording = true // hide ends a recording, which shows whether it ran
+	tt.Key(ui.Cmd, ui.KeyW)
+	tt.Frame()
+	if err := tt.Click("Close note"); err != nil {
+		t.Fatal(err)
+	}
+	got := s.prefs.Get()
+	if len(got.Tabs) != 1 || got.Tabs[0].Content != "" || s.settings.recording {
+		t.Fatalf("after closing the last tab: %+v, hidden %v", got.Tabs, !s.settings.recording)
 	}
 }
 
