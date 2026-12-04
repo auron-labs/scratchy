@@ -84,37 +84,18 @@ func TestNativeMCP(t *testing.T) {
 			} `json:"bounds"`
 		} `json:"targets"`
 	}
-	checkboxY := func() float32 {
-		for _, target := range observation.Targets {
-			if target.Label == "Toggle compact spacing" {
-				return target.Bounds.Y
-			}
-		}
-		t.Fatal("checkbox target missing")
-		return 0
-	}
 	callNativeTool(ctx, t, session, "mygo_inspect", map[string]any{"session_id": id}, &observation)
-	if !slices.Contains(observation.Labels, "Compact spacing") || !slices.Contains(observation.Labels, "Save support bundle...") || observation.ID == "" {
+	if observation.ID == "" || !slices.Contains(observation.Labels, appName) {
 		t.Fatalf("native view not inspectable: %+v", observation)
 	}
-	beforeY := checkboxY()
-	result := callNativeTool(ctx, t, session, "mygo_click_label", map[string]any{
-		"session_id": id, "observation_id": observation.ID, "label": "Toggle compact spacing", "screenshot": true,
-	}, &observation)
-	if checkboxY() >= beforeY {
-		t.Fatal("MCP click did not apply compact spacing")
-	}
-	callNativeTool(ctx, t, session, "mygo_inspect", map[string]any{"session_id": discovered.Sessions[1].ID}, &observation)
-	if checkboxY() != beforeY {
-		t.Fatal("fixture state leaked into another fixture")
-	}
+	result := callNativeTool(ctx, t, session, "mygo_screenshot", map[string]any{"session_id": id}, nil)
 	for _, content := range result.Content {
 		if image, ok := content.(*sdk.ImageContent); ok {
 			decoded, err := png.Decode(bytes.NewReader(image.Data))
 			if err != nil {
 				t.Fatal(err)
 			}
-			if image.MIMEType != "image/png" || decoded.Bounds().Dx() != 640 || decoded.Bounds().Dy() != 640 {
+			if image.MIMEType != "image/png" || decoded.Bounds().Dx() != panelWidth || decoded.Bounds().Dy() != panelHeight {
 				t.Fatalf("unexpected screenshot: %s %v", image.MIMEType, decoded.Bounds())
 			}
 			return

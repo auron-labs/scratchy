@@ -1,4 +1,4 @@
-// Native demonstrates a Onevra window with retained state and framework settings.
+// Scratchy is a scratchpad that a global hotkey summons as a floating panel.
 package main
 
 import (
@@ -11,9 +11,8 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
-	"runtime"
 	"scratchy/database/migrations"
-	"scratchy/locales"
+	"sync/atomic"
 	"time"
 
 	"github.com/auron-labs/mygo-framework/v2/database"
@@ -49,108 +48,34 @@ const (
 const (
 	appName     = "Scratchy"
 	profileName = "scratchy"
-	// pageImport is the deterministic notification target. It is inert in the
-	// plain starter, whose single page already contains the import.
-	pageImport = "import"
+	// panelWidth and panelHeight are the panel's size in DIPs.
+	panelWidth, panelHeight = 720, 440
+	// defaultHotkey summons and hides the panel.
+	defaultHotkey = "CmdOrCtrl+L"
 )
 
-// navigate is the plain starter's page hook: it has one page, so notification
-// and open routes only show its window.
-func (s *screen) navigate(string) {}
-
+// screen owns the panel's state and the lifecycle around it.
 type screen struct {
 	prefs *state.Cell[preferences]
 	saver *state.Saver[preferences]
-	// jobs runs the sample import; work builds the job for a folder.
+	// jobs runs the update check and install.
 	jobs *jobs.Manager
-	work func(folder string) jobs.Func
-	// win is set once the window exists; the folder picker reports through it.
-	win           *mygo.Window
-	importMessage string
-	// dataDir holds the database; logDir holds the logs. The support bundle reads both.
-	dataDir string
-	logDir  string
+	// win is set once the window exists.
+	win *mygo.Window
+	// dialogOpen is set while a native dialog is open: the panel loses focus to
+	// it, and must not hide as if the user had clicked elsewhere.
+	dialogOpen atomic.Bool
 	// update is the newer version found at launch, if the build checks for updates.
 	update *mygo.Update
 	// db is checkpointed when the system suspends the app.
 	db *database.Database
-	// saveCopy is Dialog.SaveCopy; tests replace it to stand in for a phone's
-	// save flow.
-	saveCopy func(path, name string) (string, error)
-	// openFiles is Dialog.Open; tests replace it to stand in for a phone's
-	// document picker.
-	openFiles func(options mygo.OpenDialogOptions) ([]string, error)
-	// onPhone cancels a running import at suspend, where the system may end the
-	// app without a quit, and saves the support bundle through Dialog.SaveCopy.
-	onPhone bool
-	// kept is what MyGo restores at the next launch, after a phone ends the app.
-	kept keptState
-}
-
-// keptState outlives a phone's end of the app.
-type keptState struct {
-	// importRunning records an import that was running when MyGo kept state, so
-	// a launch that restores it says the import stopped.
-	importRunning bool
 }
 
 func (s *screen) view(c *ui.Context) {
-	p := s.prefs.Get()
-	gap := float32(24)
-	if p.Compact {
-		gap = 8
-	}
-	// The page scrolls: a phone's window is short, and larger text makes it
-	// shorter still.
-	ui.Scroll(c).Fill().Children(func() {
-		ui.Column(c).FillWidth().Padding(24).Gap(gap).Children(func() { s.controls(c, p) })
+	ui.Column(c).Fill().Padding(24).Gap(12).Children(func() {
+		components.Text(c, appName).FontSize(22).Bold()
+		s.updateView(c)
 	})
-}
-
-// controls lists the preferences, the import and the support bundle.
-func (s *screen) controls(c *ui.Context, p preferences) {
-	components.Text(c, appName).FontSize(22).Bold()
-	s.updateView(c)
-	compact := p.Compact
-	components.Checkbox(c, &compact, locales.CompactSpacing()).Label(locales.CompactSpacingLabel()).OnChange(func() {
-		s.prefs.Update(func(p *preferences) { p.Compact = compact })
-	})
-	if !s.onPhone {
-		closeToTray := p.CloseToTray
-		components.Checkbox(c, &closeToTray, locales.CloseToTray()).Label(locales.CloseToTrayLabel()).OnChange(func() {
-			s.prefs.Update(func(p *preferences) { p.CloseToTray = closeToTray })
-		})
-	}
-	units := p.Units
-	ui.RadioGroup(c, func() {
-		for _, option := range []struct{ value, label string }{{unitsMetric, locales.UnitsMetric()}, {unitsImperial, locales.UnitsImperial()}} {
-			components.Radio(c, &units, option.value, option.label).OnChange(func() {
-				s.prefs.Update(func(p *preferences) { p.Units = units })
-			})
-		}
-	}).Label(locales.UnitsLabel())
-	appearance := p.Theme
-	ui.RadioGroup(c, func() {
-		for _, option := range []struct{ value, label string }{{themeSystem, locales.ThemeSystem()}, {themeLight, locales.ThemeLight()}, {themeDark, locales.ThemeDark()}} {
-			components.Radio(c, &appearance, option.value, option.label).OnChange(func() {
-				s.prefs.Update(func(p *preferences) { p.Theme = appearance })
-			})
-		}
-	}).Label(locales.ThemeLabel())
-	if errorreport.Configured() {
-		reports := p.ErrorReports
-		components.Checkbox(c, &reports, locales.ErrorReports()).Label(locales.ErrorReportsLabel()).OnChange(func() {
-			s.prefs.Update(func(p *preferences) { p.ErrorReports = reports })
-		})
-	}
-	components.Text(c, locales.PreferencesSavedAutomatically()).Wrap()
-	if s.saver.Err().Get() != nil {
-		components.Text(c, locales.PreferencesSaveFailed()).Wrap()
-	}
-	s.importView(c)
-	if components.Button(c, locales.SaveSupportBundle(), components.ButtonSecondary).Clicked() {
-		s.saveSupportBundle()
-	}
 }
 
 // savePreferences returns the autosave function for values. It reports each
@@ -182,19 +107,14 @@ func (s *screen) beforeClose(event *mygo.CloseEvent) {
 }
 
 // suspend saves state the system may end the app before it can: pending
-// preferences, the SQLite write-ahead log and queued error reports. On phones,
-// which may stop an app in the background without a quit, it also cancels a
-// running import, which the view then shows as canceled. Nothing is released,
-// so the app keeps working after a resume.
+// preferences, the SQLite write-ahead log and queued error reports. Nothing is
+// released, so the app keeps working after a resume.
 func (s *screen) suspend() {
 	flushCtx, cancelFlush := context.WithTimeout(context.Background(), saveTimeout)
 	if err := s.saver.Flush(flushCtx); err != nil && s.win != nil {
 		s.win.Invalidate()
 	}
 	cancelFlush()
-	if s.onPhone {
-		s.jobs.Cancel(importJobName)
-	}
 	checkpointCtx, cancelCheckpoint := context.WithTimeout(context.Background(), suspendTimeout)
 	defer cancelCheckpoint()
 	if err := s.db.Checkpoint(checkpointCtx); err != nil {
@@ -202,17 +122,6 @@ func (s *screen) suspend() {
 		errorreport.Capture(err, "database.checkpoint", "runtime")
 	}
 	errorreport.Flush()
-}
-
-// watchTheme calls apply with the preferred appearance whenever it changes.
-func watchTheme(prefs *state.Cell[preferences], apply func(name string)) (stop func()) {
-	return state.Select(prefs, func(p preferences) string { return p.Theme }).Subscribe(apply)
-}
-
-// setTheme switches the running application's appearance. SetSource is not
-// documented as safe from other goroutines, so it runs on the main thread.
-func setTheme(name string) {
-	mygo.RunOnMain(func() { mygo.Theme.SetSource(mygo.ThemeSource(name)) })
 }
 
 // openPreferences opens the SQLite database in dir, applies pending
@@ -229,7 +138,7 @@ func openPreferences(ctx context.Context, dir string) (*database.Database, *sett
 	if err != nil {
 		return nil, nil, errors.Join(fmt.Errorf("open preferences: %w", err), db.Close())
 	}
-	values, err := settings.New(store, compactKey, closeToTrayKey, timezoneKey, unitsKey, themeKey, profileKey, importFolderKey, errorReportsKey)
+	values, err := settings.New(store, errorReportsKey)
 	if err != nil {
 		return nil, nil, errors.Join(fmt.Errorf("register preferences: %w", err), db.Close())
 	}
@@ -314,44 +223,25 @@ func run(dataDir string) (err error) {
 	jobManager := jobs.New(ctx)
 	shutdown := newShutdownOwner(jobManager, saver, db)
 	defer func() { err = errors.Join(err, shutdown(context.Background())) }()
-	s := &screen{
-		prefs: cell, saver: saver, jobs: jobManager, work: sampleImport, dataDir: dataDir, logDir: logDir,
-		db: db, onPhone: runtime.GOOS == "ios" || runtime.GOOS == "android",
-	}
+	s := &screen{prefs: cell, saver: saver, jobs: jobManager, db: db}
 	lifecycleHelper, err := s.newLifecycleHelper(shutdown)
 	if err != nil {
 		return err
 	}
-	mygo.KeepState(&s.kept)
 	defer mygo.Power.OnSuspend(s.suspend)()
 	errorreport.SetEnabled(prefs.ErrorReports)
 	defer state.Select(cell, func(p preferences) bool { return p.ErrorReports }).Subscribe(errorreport.SetEnabled)()
-	mygo.App.OnSecondInstance(func([]string, string) { s.showWindow("") })
-	mygo.App.OnActivate(func(hasVisibleWindows bool) {
-		if !hasVisibleWindows {
-			s.showWindow("")
-		}
-	})
+	mygo.App.OnSecondInstance(func([]string, string) { s.show() })
 	mygo.App.SetName(appName)
-	mygo.Theme.SetSource(mygo.ThemeSource(prefs.Theme))
-	defer watchTheme(cell, setTheme)()
+	// No Dock icon: the panel is summoned by the hotkey or the tray.
+	mygo.App.SetActivationPolicy(mygo.ActivationPolicyAccessory)
 	mygo.App.WhenReady(func() {
 		shell := plain.NewShell(plain.ShellOptions{
-			Title: appName, Width: 640, Height: 640, MinWidth: 360, MinHeight: 560,
-			StateKey: "main", Theme: theme.Onevra, Content: s.view,
-			Hidden: true,
+			Title: appName, Width: panelWidth, Height: panelHeight, MinWidth: panelWidth, MinHeight: panelHeight,
+			Panel: true, Hidden: true, Theme: theme.Onevra, Content: s.view,
 		})
 		win := shell.Window()
 		s.win = win
-		if s.restoreImportNotice() {
-			win.Invalidate()
-		}
-		// Update is safe from any goroutine; the view reads the job status and preferences itself.
-		jobManager.Subscribe(func(status jobs.Status) {
-			win.Update(func() { s.trackImport(status) })
-			s.notifyImportDone(status)
-		})
-		mygo.App.SetMenu(s.menu())
 		win.OnClosed(cell.Subscribe(func(preferences) { win.Invalidate() }))
 		win.OnClosed(saver.Err().Subscribe(func(error) { win.Invalidate() }))
 		// MyGo also calls OnClose during application quit, before destroying the window.
@@ -359,15 +249,18 @@ func run(dataDir string) (err error) {
 		win.OnClose(s.beforeClose)
 		lifecycleHelper.AttachWindow(win)
 		win.OnClosed(func() { mygo.App.Quit() })
+		win.OnBlur(s.hideOnBlur)
+		mygo.App.SetMenu(s.menu())
+		if err := mygo.GlobalShortcut.Register(defaultHotkey, s.toggle); err != nil {
+			reportLifecycleError("hotkey.register", err)
+		}
 		win.OnReadyToShow(func() {
 			if shouldShowAtLaunch(mygo.App.WasOpenedAtLogin) {
-				win.Show()
+				s.show()
 			}
 		})
 		s.checkForUpdates()
 	})
-	// Registered after the window so a link that launched the app finds it.
-	mygo.App.OnOpenURL(func(raw string) { mygo.App.WhenReady(func() { s.openURL(raw) }) })
 	if err := mygo.App.Run(); err != nil {
 		return fmt.Errorf("run native app: %w", err)
 	}

@@ -13,13 +13,13 @@ import (
 
 func nativeFixture() mygomcp.Fixture {
 	return mygomcp.Fixture{
-		Name: appName, Width: 640, Height: 640,
+		Name: appName, Width: panelWidth, Height: panelHeight,
 		Factory: func() (func(*ui.Context), func(), error) {
 			manager := jobs.New(context.Background())
 			// The harness never persists preferences.
-			cell := state.NewCell(preferences{Units: unitsMetric, Theme: themeSystem})
+			cell := state.NewCell(preferences{})
 			saver := state.Autosave(cell, saveDelay, func(context.Context, preferences) error { return nil })
-			s := &screen{prefs: cell, saver: saver, jobs: manager, work: sampleImport}
+			s := &screen{prefs: cell, saver: saver, jobs: manager}
 			cleanup := func() {
 				_ = saver.Close(context.Background())
 				_ = manager.Shutdown(context.Background())
