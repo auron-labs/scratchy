@@ -99,6 +99,7 @@ func TestOpenPreferencesMigratesAndPersists(t *testing.T) {
 	changed.Hotkey = "Ctrl+Alt+Space"
 	changed.Pinned = true
 	changed.WordWrap = true
+	changed.Tabs = []tab{{ID: 1, Content: "x", Language: "Python"}}
 	if err := changed.save(ctx, values); err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +117,7 @@ func TestOpenPreferencesMigratesAndPersists(t *testing.T) {
 		}
 	})
 	got, err := loadPreferences(ctx, values)
-	if err != nil || got.ErrorReports || got.Hotkey != "Ctrl+Alt+Space" || !got.Pinned || !got.WordWrap || got.Theme != themeScratchyDark {
+	if err != nil || got.ErrorReports || got.Hotkey != "Ctrl+Alt+Space" || !got.Pinned || !got.WordWrap || got.Tabs[0].Language != "Python" || got.Theme != themeScratchyDark {
 		t.Fatalf("reloaded = %+v, %v", got, err)
 	}
 }

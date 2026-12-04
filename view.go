@@ -133,7 +133,7 @@ func (s *screen) editorFor(t tab) *tabEditor {
 		s.editors = map[int]*tabEditor{}
 	}
 	buffer := editor.NewBuffer(t.Content)
-	buffer.SetLanguage(editor.LanguageFor(t.Path))
+	buffer.SetLanguage(tabLanguage(t))
 	te := &tabEditor{
 		state: &editor.State{
 			Buffer:      buffer,
@@ -187,6 +187,7 @@ func (s *screen) view(c *ui.Context) {
 	s.syncContent(active.ID, te)
 	s.settingsView(c, p)
 	s.confirmCloseView(c)
+	s.languagePickerView(c)
 }
 
 // tabBar is the shell's leading header content: one tab per note, with a close
@@ -255,7 +256,9 @@ func (s *screen) statusBar(c *ui.Context, p preferences, te *tabEditor) {
 		if l := te.state.Buffer.Language(); l != nil {
 			language = l.Name
 		}
-		caption(c, language)
+		if statusButton(c.Key("language"), language, locales.ChangeLanguage()).Clicked() {
+			s.openLanguagePicker()
+		}
 		wrap, wrapColor := locales.WrapLines(), colorSecondary
 		if p.WordWrap {
 			wrap, wrapColor = locales.StopWrappingLines(), colorAccent
@@ -274,6 +277,13 @@ func (s *screen) statusBar(c *ui.Context, p preferences, te *tabEditor) {
 
 func caption(c *ui.Context, text string) ui.Element {
 	return components.Text(c, text).SingleLine().FontSize(captionFontSize)
+}
+
+// statusButton is a caption that can be clicked, with label its accessible name.
+func statusButton(c *ui.Context, text, label string) ui.Element {
+	b := components.Button(c, "", components.ButtonGhost).Padding(0, 4).TextColor(colorSecondary).Label(label)
+	b.Children(func() { caption(c, text) })
+	return b
 }
 
 // hotkeyStatus says when the hotkey is unavailable, and offers the settings

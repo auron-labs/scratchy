@@ -117,6 +117,8 @@
   "closeNoteMessage": "Its text will be deleted.",
   "closeNote": "Close note",
   "cancel": "Cancel",
+  "changeLanguage": "Change language",
+  "searchLanguages": "Search languages",
   "wrapLines": "Wrap lines",
   "stopWrappingLines": "Stop wrapping lines"
 }

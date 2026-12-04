@@ -524,6 +524,26 @@ func (msgs Messages) Cancel() string {
 	return Catalog.Format(msgs.locale, "cancel", nil)
 }
 
+// ChangeLanguage says "Change language"
+// in the language the app shows.
+func ChangeLanguage() string { return In(i18n.Locale()).ChangeLanguage() }
+
+// ChangeLanguage says "Change language"
+// in the language of msgs.
+func (msgs Messages) ChangeLanguage() string {
+	return Catalog.Format(msgs.locale, "changeLanguage", nil)
+}
+
+// SearchLanguages says "Search languages"
+// in the language the app shows.
+func SearchLanguages() string { return In(i18n.Locale()).SearchLanguages() }
+
+// SearchLanguages says "Search languages"
+// in the language of msgs.
+func (msgs Messages) SearchLanguages() string {
+	return Catalog.Format(msgs.locale, "searchLanguages", nil)
+}
+
 // WrapLines says "Wrap lines"
 // in the language the app shows.
 func WrapLines() string { return In(i18n.Locale()).WrapLines() }

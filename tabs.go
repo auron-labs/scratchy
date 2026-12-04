@@ -18,6 +18,9 @@ type tab struct {
 	Content string `json:"content"`
 	// Path is the file the note was last saved to.
 	Path string `json:"path,omitempty"`
+	// Language is the name of the language chosen for the note, or
+	// plainTextID; empty takes it from Path.
+	Language string `json:"language,omitempty"`
 }
 
 func validateTabs(tabs []tab) error {
@@ -89,6 +92,15 @@ func (p *preferences) setPath(id int, path string) {
 	}
 	p.Tabs = slices.Clone(p.Tabs)
 	p.Tabs[i].Path = path
+}
+
+func (p *preferences) setLanguage(id int, language string) {
+	i := p.tabIndex(id)
+	if i < 0 {
+		return
+	}
+	p.Tabs = slices.Clone(p.Tabs)
+	p.Tabs[i].Language = language
 }
 
 func (p *preferences) setContent(id int, content string) {

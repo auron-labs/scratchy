@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/ui/editor"
 )
 
 // invalidFilenameChars cannot appear in a file name on at least one platform.
@@ -64,7 +63,8 @@ func (s *screen) saveTab(t tab) {
 		}
 		s.change(func(p *preferences) { p.setPath(t.ID, path) })
 		if te, ok := s.editors[t.ID]; ok {
-			te.state.Buffer.SetLanguage(editor.LanguageFor(path))
+			p := s.prefs.Get()
+			te.state.Buffer.SetLanguage(tabLanguage(p.Tabs[p.tabIndex(t.ID)]))
 		}
 	})
 }

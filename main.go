@@ -90,6 +90,8 @@ type screen struct {
 	hotkeys globalShortcuts
 	// settings is the settings dialog's state, on the UI thread only.
 	settings settingsState
+	// languages is the language picker's state, on the UI thread only.
+	languages languagePicker
 	// update is the newer version found at launch, if the build checks for updates.
 	update *mygo.Update
 	// db is checkpointed when the system suspends the app.

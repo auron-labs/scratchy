@@ -265,6 +265,37 @@ func TestMiddleDragPutsACaretOnEachNonEmptyLine(t *testing.T) {
 	}
 }
 
+func TestLanguagePickerChangesTheNotesLanguage(t *testing.T) {
+	s := newScreen(t, preferences{Tabs: []tab{{ID: 1, Content: "x", Path: "/notes/a.go"}}, ActiveTab: 1})
+	tt := newTester(s)
+	tt.Frame()
+	pick := func(query string) {
+		t.Helper()
+		if err := tt.Click("Change language"); err != nil {
+			t.Fatal(err)
+		}
+		tt.Frame()
+		tt.Type(query)
+		tt.Frame()
+		tt.Key(0, ui.KeyEnter)
+		tt.Frame()
+	}
+	if !tt.HasText("Go") {
+		t.Fatalf("a .go note is not Go: %q", tt.Texts())
+	}
+	pick("plain")
+	if got := s.prefs.Get().Tabs[0].Language; got != plainTextID || s.editors[1].state.Buffer.Language() != nil || !tt.HasText("Plain text") {
+		t.Fatalf("after Plain text: language %q, texts %q", got, tt.Texts())
+	}
+	pick("py")
+	if got := s.editors[1].state.Buffer.Language(); got == nil || got.Name != "Python" || s.prefs.Get().Tabs[0].Language != "Python" {
+		t.Fatalf("after Python: %v, texts %q", got, tt.Texts())
+	}
+	if tt.HasText("Search languages") {
+		t.Fatalf("the picker stayed open: %q", tt.Texts())
+	}
+}
+
 func TestWordWrapToggle(t *testing.T) {
 	s := newScreen(t, preferences{})
 	tt := newTester(s)
