@@ -433,3 +433,33 @@ func Hide() string { return In(i18n.Locale()).Hide() }
 func (msgs Messages) Hide() string {
 	return Catalog.Format(msgs.locale, "hide", nil)
 }
+
+// HintNewNote says "New note"
+// in the language the app shows.
+func HintNewNote() string { return In(i18n.Locale()).HintNewNote() }
+
+// HintNewNote says "New note"
+// in the language of msgs.
+func (msgs Messages) HintNewNote() string {
+	return Catalog.Format(msgs.locale, "hintNewNote", nil)
+}
+
+// HintSwitchNote says "Switch note"
+// in the language the app shows.
+func HintSwitchNote() string { return In(i18n.Locale()).HintSwitchNote() }
+
+// HintSwitchNote says "Switch note"
+// in the language of msgs.
+func (msgs Messages) HintSwitchNote() string {
+	return Catalog.Format(msgs.locale, "hintSwitchNote", nil)
+}
+
+// HintHide says "Hide Scratchy"
+// in the language the app shows.
+func HintHide() string { return In(i18n.Locale()).HintHide() }
+
+// HintHide says "Hide Scratchy"
+// in the language of msgs.
+func (msgs Messages) HintHide() string {
+	return Catalog.Format(msgs.locale, "hintHide", nil)
+}

@@ -163,3 +163,22 @@ func TestStatusBarCountsWordsAndCaretColumnInCharacters(t *testing.T) {
 		t.Fatalf("new tab status = %q", tt.Texts())
 	}
 }
+
+func TestEmptyTabListsShortcutsWithoutBlockingTheEditor(t *testing.T) {
+	s := newScreen(t, preferences{})
+	tt := newTester(s)
+	tt.Frame()
+	for _, text := range []string{"New note", "Switch note", "Keep on top", "Hide Scratchy"} {
+		if !tt.HasText(text) {
+			t.Fatalf("empty tab lacks %q: %q", text, tt.Texts())
+		}
+	}
+	tt.Type("hi")
+	tt.Frame()
+	if got := s.editors[1].state.Buffer.String(); got != "hi" {
+		t.Fatalf("typing over the list reached the editor as %q", got)
+	}
+	if tt.HasText("Switch note") {
+		t.Fatalf("shortcuts remain after typing: %q", tt.Texts())
+	}
+}

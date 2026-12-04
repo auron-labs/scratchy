@@ -99,5 +99,8 @@
       }
     }
   },
-  "hide": "Hide"
+  "hide": "Hide",
+  "hintNewNote": "New note",
+  "hintSwitchNote": "Switch note",
+  "hintHide": "Hide Scratchy"
 }

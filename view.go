@@ -127,7 +127,12 @@ func (s *screen) view(c *ui.Context) {
 	ui.Box(c).Absolute().Top(0).Left(0).Right(0).Height(header).Background(colorChrome)
 	ui.Column(c).Fill().Padding(header, 0, 0, 0).Children(func() {
 		ui.Box(c).FillWidth().Height(1).Background(colorSubtle)
-		editor.View(c.Key(active.ID), te.state).Grow(1).AutoFocus()
+		ui.Box(c).Grow(1).FillWidth().Children(func() {
+			editor.View(c.Key(active.ID), te.state).Fill().AutoFocus()
+			if te.state.Buffer.Len() == 0 {
+				emptyHints(c, p.Hotkey)
+			}
+		})
 		s.statusBar(c, p, te)
 	})
 	s.syncContent(active.ID, te)
@@ -235,5 +240,28 @@ func (s *screen) saveStatus(c *ui.Context, p preferences) {
 func keycap(c *ui.Context, label string) {
 	ui.Row(c).Padding(2, 6).Radius(4).Background(colorRaised).Border(1, colorBorder).Children(func() {
 		caption(c, label).TextColor(colorText)
+	})
+}
+
+// emptyHints lists the panel's shortcuts over an empty note. It takes no
+// pointer input, so clicks and typing reach the editor beneath.
+func emptyHints(c *ui.Context, hotkey string) {
+	rows := []struct{ label, accelerator string }{
+		{locales.HintNewNote(), "CmdOrCtrl+T"},
+		{locales.HintSwitchNote(), "Ctrl+Tab"},
+		{locales.KeepOnTop(), "CmdOrCtrl+P"},
+		{locales.HintHide(), hotkey},
+	}
+	ui.Column(c).Absolute().Top(0).Right(0).Bottom(0).Left(0).PassThrough().
+		AlignItems(ui.Center).Justify(ui.Center).Children(func() {
+		ui.Column(c).Width(260).Gap(8).PassThrough().Children(func() {
+			for _, r := range rows {
+				ui.Row(c.Key(r.label)).FillWidth().Height(24).AlignItems(ui.Center).PassThrough().Children(func() {
+					components.Text(c, r.label).TextColor(colorSecondary)
+					ui.Spacer(c)
+					keycap(c, keycapLabel(r.accelerator, runtime.GOOS))
+				})
+			}
+		})
 	})
 }
