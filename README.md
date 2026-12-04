@@ -33,31 +33,18 @@ golangci-lint run
 `.github/workflows/ci.yml` runs these on Linux and Windows for every push and
 pull request, and fails when `go tool mygo generate` would change a file.
 
-Toggle **Compact spacing**, choose units and a theme, close the window, and
-reopen it. Preferences live in `scratchy/app.db`, under
-`~/Library/Application Support` on macOS, `%AppData%` on Windows and
-`$XDG_CONFIG_HOME` (usually `~/.config`) on Linux. On iOS and Android it is in
-MyGo's directory for the app inside the sandbox. Run with `-data-dir DIR` on
-desktop to use another directory.
-Startup applies the migrations in `database/migrations` (add yours after
-`00001`). `preferences.go` defines the typed settings: compact spacing, time
-zone, units, theme, profile name, and last import folder. A save failure
-keeps the window open with a visible error. The database is closed after
-the native event loop stops. The shell remembers window bounds under `main`.
-It opens after its first frame is drawn, with the close handler already installed.
+Scratchy is a scratchpad that a global hotkey (`Cmd+L` on macOS, `Ctrl+L`
+elsewhere, changeable in Settings) summons as a floating panel on the display
+under the pointer. Clicking elsewhere or pressing Esc hides it. It has no Dock icon;
+the tray icon opens it and quits the app.
 
-Drop a folder on the import area, or choose one with **Choose folder...**, to
-run a sample background job from `importjob.go` with a progress bar and a
-**Cancel import** button. The last folder is remembered; **Start import** runs
-it again. On phones, where MyGo's folder picker does not work on Android, the
-drop zone and the remembered folder are hidden and **Choose files...** imports
-files from the document picker instead; the picker's temporary copies are
-removed when the import ends. The job service in `jobs/` runs
-one job per name, recovers panics as job errors, and stops running jobs when
-the app quits. Replace `sampleImport` with your own work.
-
-`pdfreport/` writes report PDFs with text, tables, simple line charts and a page
-header and footer, since a native window cannot be exported to PDF. It is pure Go.
+Notes live in tabs (`Cmd/Ctrl+T` new, `Cmd/Ctrl+W` close, `Ctrl+Tab` next).
+Every edit, tab change and setting is saved as you go in the SQLite settings
+store (`app.db`), under `~/Library/Application Support/scratchy` on macOS,
+`%AppData%` on Windows and `$XDG_CONFIG_HOME` (usually `~/.config`) on Linux, so
+a restart restores tabs, text and the active tab. `Cmd/Ctrl+S` saves a tab to a
+file. Run with `-data-dir DIR` to use another directory. `preferences.go`
+defines the typed settings keys.
 
 ## Inspect and interact through MCP
 
@@ -68,7 +55,7 @@ go run . -mcp 127.0.0.1:8080
 ```
 
 Connect an MCP client using Streamable HTTP to `http://127.0.0.1:8080/mcp`.
-Ask it to list sessions, inspect the view, click **Toggle compact spacing**,
+Ask it to list sessions, inspect the view, click **New tab**,
 and capture a screenshot. The harness reuses the application's view and Onevra
 theme with fresh in-memory state. It never loads or saves your preferences.
 Stop it with Ctrl+C; restart it to reset the fixture.
@@ -89,18 +76,14 @@ release location); then the app checks once at launch and offers **Install
 update** when a newer version exists. Keep the private signing key out of the
 repository. `profiles/` keeps one SQLite file per named profile.
 
-`go tool framework make feature NAME` adds a native view, store, migration and test.
-
-On a phone the window is one scrolling page inside the system's bars. Run it
-with `go tool framework dev -platform ios|android`; [the mobile guide](https://github.com/auron-labs/scratchy/blob/main/docs/mobile.md)
-covers prerequisites, signing and publishing.
-
 Set `SENTRY_DSN` to send unexpected errors and panics to Sentry; without it
 nothing is initialised or sent. The home directory is replaced with `~` in
-error text; on iOS and Android the app data directory becomes `<app data>`.
-Phones have no environment, so compile the DSN into phone builds with
-`MYGO_LDFLAGS`, as the mobile guide describes.
+error text.
 
-Extend the retained screen state and compose Onevra components in its view.
-Keep disk and network work outside builders. Web/MCP adapter generation is
-intended for the web starter.
+## Tasks
+
+`mise run dev` runs the app with live reload, `mise run test` runs the tests
+against an empty home directory, `mise run dist` packages the app for this
+machine, and `mise run install` installs it. On macOS `dev` and `dist` sign
+with your Apple Development identity so the app keeps its permissions between
+builds; set `SCRATCHY_SIGN_IDENTITY` to a certificate hash to choose one.

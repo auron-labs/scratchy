@@ -5,6 +5,5 @@
   "out": "build",
   "ios": { "minimumSystemVersion": "17.0" },
   "android": { "minSdk": 26 },
-  "urlSchemes": ["scratchy"],
   "i18n": { "dir": "locales", "source": "en" }
 }

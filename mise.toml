@@ -6,5 +6,13 @@ golangci-lint = "2.15.0"
 hk = "2.15.0"
 pkl = "0.33.1"
 
+[tasks.deps]
+description = "Install all project dependencies"
+run = "go mod download"
+
+[tasks.dev]
+description = "Run the app from source with live reload; on macOS, signed so it keeps its permissions"
+run = "go tool framework dev"
+
 [env]
 BETTERLEAKS_CONFIG = "{{ config_root }}/.betterleaks.toml"

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+#MISE description="Package the app for this machine. On macOS it is signed with the Apple Development identity, so it keeps its permissions between builds"
+set -euo pipefail
+
+out="build" # "out" in mygo.json
+
+goos="$(go env GOOS)"
+goarch="$(go env GOARCH)"
+
+# Only the current version's packages stay in the output directory.
+rm -rf "${out:?}/$goos-$goarch"
+
+args=(build -o "$out")
+
+if [ "$goos" = "darwin" ]; then
+  # An ad hoc signature changes with every build, so macOS would ask again for
+  # what the user allowed. Sign by the certificate's hash: codesign rejects a
+  # name that two certificates share.
+  identity="${SCRATCHY_SIGN_IDENTITY:-}"
+  if [ -z "$identity" ]; then
+    identities="$(security find-identity -v -p codesigning)"
+    for kind in "Apple Development" "Mac Developer"; do
+      identity="$(printf '%s\n' "$identities" | awk -v kind="\"$kind: " 'index($0, kind) { print $2; exit }')"
+      [ -n "$identity" ] && break
+    done
+  fi
+  if [ -n "$identity" ]; then
+    # Notarization needs a Developer ID, which this build does not use.
+    args+=(-sign "$identity" -skip-notarize)
+  else
+    echo "warning: no Apple Development identity found; the app is signed ad hoc and macOS will ask for permissions again after each build. Create a free certificate in Xcode: Settings > Accounts > Manage Certificates." >&2
+  fi
+fi
+
+go tool framework "${args[@]}"
