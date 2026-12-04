@@ -81,6 +81,25 @@ func TestKeycapLabel(t *testing.T) {
 	}
 }
 
+func TestDefaultHotkeyPerPlatform(t *testing.T) {
+	for _, tc := range []struct{ goos, want, label string }{
+		{"darwin", "CmdOrCtrl+L", "⌘ L"},
+		{"linux", "CmdOrCtrl+L", "Ctrl + L"},
+		{"windows", "Super+Shift+L", "Win + Shift + L"},
+	} {
+		got := hotkeyFor(tc.goos)
+		if got != tc.want {
+			t.Errorf("hotkeyFor(%q) = %q, want %q", tc.goos, got, tc.want)
+		}
+		if err := validateHotkey(got); err != nil {
+			t.Errorf("%q: %v", got, err)
+		}
+		if label := keycapLabel(got, tc.goos); label != tc.label {
+			t.Errorf("keycapLabel(%q, %q) = %q, want %q", got, tc.goos, label, tc.label)
+		}
+	}
+}
+
 // fakeHotkeys behaves like mygo.GlobalShortcut: an accelerator registers once,
 // and some may be refused, as when another app owns them.
 type fakeHotkeys struct {

@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"scratchy/database/migrations"
 	"sync/atomic"
 	"time"
@@ -47,9 +48,19 @@ const (
 	profileName = "scratchy"
 	// panelWidth and panelHeight are the panel's size in DIPs.
 	panelWidth, panelHeight = 720, 440
-	// defaultHotkey summons and hides the panel.
-	defaultHotkey = "CmdOrCtrl+L"
 )
+
+// defaultHotkey summons and hides the panel.
+var defaultHotkey = hotkeyFor(runtime.GOOS)
+
+// hotkeyFor is the default hotkey on goos: Cmd+L on macOS, Ctrl+L on Linux,
+// and Win+Shift+L on Windows, where Win+L locks the screen.
+func hotkeyFor(goos string) string {
+	if goos == "windows" {
+		return "Super+Shift+L"
+	}
+	return "CmdOrCtrl+L"
+}
 
 // screen owns the panel's state and the lifecycle around it.
 type screen struct {
